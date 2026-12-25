@@ -18,6 +18,7 @@ from pathlib import Path
 from flask import Flask, jsonify, request, session
 
 from ont_details import parse_ont_details
+from provisioning_safety import require_legacy_write_enabled
 
 BASE = Path(__file__).parent
 app = Flask(__name__)
@@ -708,6 +709,8 @@ def api_plan():
 @app.post("/api/apply")
 @need_conn
 def api_apply():
+    # Block unsafe legacy write commands before contacting any connected OLT.
+    require_legacy_write_enabled()
     d = request.get_json(force=True) or {}
     plan = build_plan(d)
     log, ok = [], True
