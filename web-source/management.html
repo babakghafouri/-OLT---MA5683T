@@ -26,19 +26,50 @@ dialog{border:1px solid var(--line);border-radius:15px;padding:0;background:var(
 #loginGate{position:fixed;inset:0;background:#071b2ccc;z-index:30;display:grid;place-items:center;padding:18px}#loginGate[hidden]{display:none!important}.login-card{width:min(390px,100%);background:#fff;color:#112d47;border-radius:15px;padding:24px;box-shadow:0 20px 70px #0005}.login-card h2{margin:0 0 5px}.login-card p{margin:0 0 17px;color:#75879a;font-size:12px}.login-card input{width:100%;padding:10px;border:1px solid #dfe9f3;border-radius:8px;margin-bottom:10px}
 @media(max-width:1050px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.devices{grid-template-columns:1fr}.grid-bottom{grid-template-columns:1fr}}
 @media(max-width:720px){.side{position:relative;width:auto;inset:auto;min-height:0}.brand{padding:12px 16px}.side-label,.side-foot{display:none}.side-link{display:inline-flex;margin:7px 5px;padding:6px 10px;font-size:11px}.top,main{margin-right:0}.top{padding:10px 13px;min-height:60px}.top-title strong{font-size:14px}main{padding:15px 10px 40px}.hero h1{font-size:17px}.kpis{gap:8px}.kpi{padding:11px}.kpi strong{font-size:22px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.device-actions .btn{flex:1}}
+
+:root{--side-width:228px}.side{width:var(--side-width);transition:width .22s ease,transform .22s ease}.top,main{transition:margin .22s ease}
+.side-icon{width:26px;flex:none;text-align:center;font-size:19px}.side-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.sidebar-collapsed .side{width:72px}body.sidebar-collapsed .top,body.sidebar-collapsed main{margin-right:72px!important}
+body.sidebar-collapsed .brand{padding:18px 8px;text-align:center}body.sidebar-collapsed .brand small,body.sidebar-collapsed .side-label,body.sidebar-collapsed .side-text,body.sidebar-collapsed .side-foot{display:none}
+body.sidebar-collapsed .side-link{justify-content:center;padding:11px 4px}body.sidebar-collapsed .side-icon{font-size:21px}
+#navOverlay{display:none}
+html[data-theme=dark]{color-scheme:dark;--bg:#081923;--panel:#102633;--soft:#0d202b;--ink:#e7f2f7;--muted:#91a9b5;--line:#263f4c;--accent:#2cc5c7;--ok:#3bd18d;--bad:#ff6b78;--warn:#efb94d;--shadow:0 10px 30px #0004}
+html[data-theme=dark] body{background:var(--bg);color:var(--ink)}
+html[data-theme=dark] .device,html[data-theme=dark] .info-row,html[data-theme=dark] .field input,html[data-theme=dark] .field select,html[data-theme=dark] .field textarea{background:var(--soft);color:var(--ink);border-color:var(--line)}
+html[data-theme=dark] .pill{background:#132f3d;color:#c5d8e0;border-color:var(--line)}
+html[data-theme=dark] .device-host{color:#a8c2ce}
+html[data-theme=dark] .login-card{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+html[data-theme=dark] .login-card p{color:var(--muted)}
+html[data-theme=dark] .login-card input{background:var(--soft);color:var(--ink);border-color:var(--line)}
+html[dir=ltr] body{direction:ltr;text-align:left}html[dir=ltr] .side{inset:0 auto 0 0}
+html[dir=ltr] .side-link.active{border-right:0;border-left:4px solid #15ded0}
+html[dir=ltr] .top,html[dir=ltr] main{margin-right:0!important;margin-left:228px!important}
+html[dir=ltr] body.sidebar-collapsed .top,html[dir=ltr] body.sidebar-collapsed main{margin-left:72px!important}
+@media(max-width:720px){
+ .side{position:fixed!important;inset:0 0 0 auto!important;width:min(285px,86vw)!important;height:100dvh;z-index:40;transform:translateX(110%);transition:transform .22s ease}
+ body.nav-open .side{transform:translateX(0)}
+ #navOverlay{display:block;position:fixed;inset:0;background:#06152188;z-index:39;opacity:0;pointer-events:none;transition:opacity .2s}
+ body.nav-open #navOverlay{opacity:1;pointer-events:auto}
+ .side-label,.side-foot{display:block}.side-link{display:flex!important;min-height:42px}.side-text{display:inline!important}
+ .top,main,body.sidebar-collapsed .top,body.sidebar-collapsed main{margin-right:0!important;margin-left:0!important}.top{position:sticky;top:0;z-index:8}
+}
+@media(max-width:720px){html[dir=ltr] .side{inset:0 auto 0 0!important;transform:translateX(-110%)}html[dir=ltr] body.nav-open .side{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.side,.top,main,#navOverlay{transition:none!important}}
+
 </style>
 </head>
 <body>
 <aside class="side">
   <div class="brand"><strong>OLT MANAGEMENT</strong><small>Huawei SmartAX · Admin Console</small></div>
   <div class="side-label">مدیریت شبکه</div>
-  <a class="side-link" href="/ftth">مدیریت FTTH</a><a class="side-link active" href="/management">▦ داشبورد مدیریتی</a>
-  <a class="side-link" href="/">⌂ پنل اپراتور</a>
+  <a class="side-link" href="/ftth" title="مدیریت FTTH"><span class="side-icon">⌘</span><span class="side-text">مدیریت FTTH</span></a><a class="side-link active" href="/management" title="داشبورد مدیریتی"><span class="side-icon">▦</span><span class="side-text">داشبورد مدیریتی</span></a>
+  <a class="side-link" href="/" title="پنل اپراتور"><span class="side-icon">⌂</span><span class="side-text">پنل اپراتور</span></a>
   <div class="side-foot">مدیریت متمرکز تجهیزات OLT<br><span style="color:#83adbc">نسخه اولیه · فقط اطلاعات ثبت‌شده و نشست‌های واقعی</span></div>
 </aside>
+<div id="navOverlay" aria-hidden="true"></div>
 <header class="top">
   <div class="top-title"><strong>مرکز مدیریت شبکه فیبر نوری</strong><small>مدیریت تجهیزات، نشست‌های ارتباطی و دسترسی اپراتوری</small></div>
-  <div class="top-actions"><span class="pill"><i class="dot ok"></i><span id="refreshState">آماده</span></span><button class="btn small" id="refreshBtn" type="button">⟳ بازخوانی</button><a class="btn small" href="/">ورود به پنل اپراتور</a></div>
+  <div class="top-actions"><button class="btn small shell-toggle" id="navToggle" type="button" aria-label="باز و بسته کردن منو">☰</button><button class="btn small" id="directionToggle" type="button" title="RTL / LTR">⇄</button><button class="btn small" id="themeToggle" type="button" title="تغییر تم">☼</button><span class="pill"><i class="dot ok"></i><span id="refreshState">آماده</span></span><button class="btn small" id="refreshBtn" type="button">⟳ بازخوانی</button><a class="btn small" href="/">ورود به پنل اپراتور</a></div>
 </header>
 <main>
   <section class="hero">
@@ -269,6 +300,24 @@ $("#loginForm").onsubmit=async e=>{
   catch(err){$("#loginError").textContent=err.message;}
 };
 refresh();
+</script>
+<script>
+
+/* Browser-only visual preferences; no credentials or device data are persisted. */
+(function(){
+ const root=document.documentElement;
+ const read=(key,fallback)=>{try{const v=localStorage.getItem(key);return v==null?fallback:JSON.parse(v)}catch(_){return fallback}};
+ const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch(_){}};
+ root.dataset.theme=read("olt.theme","light")==="dark"?"dark":"light";
+ const applyDir=()=>{root.dir=read("olt.direction","rtl")==="ltr"?"ltr":"rtl"};
+ applyDir();
+ $("#themeToggle")?.addEventListener("click",()=>{const next=root.dataset.theme==="dark"?"light":"dark";root.dataset.theme=next;write("olt.theme",next)});
+ $("#directionToggle")?.addEventListener("click",()=>{write("olt.direction",root.dir==="rtl"?"ltr":"rtl");applyDir()});
+ $("#navToggle")?.addEventListener("click",()=>{if(matchMedia("(max-width:720px)").matches)document.body.classList.toggle("nav-open");else document.body.classList.toggle("sidebar-collapsed")});
+ $("#navOverlay")?.addEventListener("click",()=>document.body.classList.remove("nav-open"));
+ document.querySelectorAll(".side-link").forEach(a=>a.addEventListener("click",()=>document.body.classList.remove("nav-open")));
+})();
+
 </script>
 </body>
 </html>
