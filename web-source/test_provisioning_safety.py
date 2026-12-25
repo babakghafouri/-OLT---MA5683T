@@ -35,7 +35,7 @@ class LegacyProvisioningSafetyTests(unittest.TestCase):
             with self.client.session_transaction() as sess:
                 sess["active_olt_id"] = "mock-olt"
             response = self.client.post("/api/apply", json={"fsp": "0/0/0"})
-            self.assertEqual(response.status_code, 500)
+            self.assertEqual(response.status_code, 403)
             build.assert_not_called()
 
 
