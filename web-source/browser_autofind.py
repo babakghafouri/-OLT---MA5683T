@@ -55,6 +55,21 @@ def check():
                 device.discovery = "Failure: There is no ONT autofind"
                 page.locator("#refresh").click()
                 expect(page.locator("#afList")).to_contain_text("ONT جدیدی پیدا نشد")
+                # Navigate through the same detail loader used by a port row.
+                page.route("**/api/verify?*", lambda r: r.fulfill(json={"details": {
+                    "cpu_occupation": "8%", "memory_occupation": "96%",
+                    "rx_power_dbm": 0, "tx_power_dbm": "2.38",
+                    "olt_rx_power_dbm": "-13.89", "distance_m": 3818,
+                }}))
+                page.evaluate("setTab('ports'); openDetail('0/1/2', {id: 0})")
+                detail = page.locator("#viewOntDetail")
+                expect(detail.locator(".gauge-arc-svg path")).to_have_count(56)
+                expect(detail.locator(".gauge-val-crit")).to_have_text("96%")
+                expect(detail.locator(".power-row strong")).to_have_text(
+                    ["0 dBm", "2.38 dBm", "-13.89 dBm", "—"])
+                assert page.evaluate("document.body.scrollWidth <= innerWidth")
+                page.locator("#ontDetailBack").click()
+                expect(page.locator("#viewPorts")).to_be_visible()
                 page.close()
             browser.close()
     finally:

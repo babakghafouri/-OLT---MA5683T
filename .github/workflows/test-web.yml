@@ -44,6 +44,7 @@ jobs:
           node --check /tmp/management.html.js
           node --check /tmp/ftth.html.js
           node --check web-source/static/mikrodash/olt.js
+          node --check web-source/static/mikrodash/gauge.js
       - name: Verify Autofind in Chromium with an isolated fake device
         run: |
           python -m pip install playwright
