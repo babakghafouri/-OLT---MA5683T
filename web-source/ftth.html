@@ -48,7 +48,7 @@ html[dir=ltr] body.sidebar-collapsed .ftth-top,html[dir=ltr] body.sidebar-collap
  .ftth-top{position:sticky;top:0;z-index:8;padding:10px 12px;flex-wrap:wrap}
  main{padding:14px 12px 38px}.ftth-top-title strong{font-size:14px}.ftth-actions{gap:4px}
 }
-@media(max-width:760px) and (dir:ltr){.ftth-side{inset:0 auto 0 0;transform:translateX(-110%)}body.nav-open .ftth-side{transform:translateX(0)}}
+@media(max-width:760px){html[dir=ltr] .ftth-side{inset:0 auto 0 0;transform:translateX(-110%)}html[dir=ltr] body.nav-open .ftth-side{transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){.ftth-side,.ftth-top,main,#navOverlay{transition:none!important}}
 </style>
 <aside class="ftth-side"><div class="ftth-brand"><strong>HUAWEI MA5683T</strong><small>FTTH MANAGEMENT</small></div><div class="ftth-nav-label">مدیریت شبکه</div><a class="ftth-link" href="/"><span class="ftth-icon">⌂</span><span>پنل اپراتور</span></a><a class="ftth-link" href="/management"><span class="ftth-icon">▦</span><span>مدیریت OLT</span></a><a class="ftth-link active" href="/ftth"><span class="ftth-icon">⌘</span><span>مدیریت FTTH</span></a><div class="ftth-side-foot">طرح محلی و مدیریت مشترکان</div></aside><div id="navOverlay" aria-hidden="true"></div><header class="ftth-top"><button id="navToggle" type="button" aria-label="باز و بسته کردن منو">☰</button><div class="ftth-top-title"><strong>مدیریت طرح و مشترکان FTTH</strong><small>طرح محلی · بدون ارسال فرمان به OLT</small></div><div class="ftth-actions"><button id="directionToggle" type="button" title="RTL / LTR">⇄</button><button id="themeToggle" type="button" title="تغییر تم">☼</button><button id="logout" class="secondary" type="button">خروج</button></div></header>

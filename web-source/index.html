@@ -1069,7 +1069,13 @@ html[dir=ltr] body.sidebar-collapsed .bar,html[dir=ltr] body.sidebar-collapsed m
  .bar,main,body.sidebar-collapsed .bar,body.sidebar-collapsed main{margin-right:0!important;margin-left:0!important}.bar{position:sticky;top:0;z-index:8}
  #opsDashboard{grid-template-columns:1fr}.md-widget[data-span="6"]{grid-column:span 12}#dashboardEditActions{gap:4px}
 }
-@media(max-width:730px) and (dir:ltr){.nav-side{right:auto!important;left:0!important;transform:translateX(-110%)}body.nav-open .nav-side{transform:translateX(0)}}
+body:not(.sidebar-collapsed) .bar,body:not(.sidebar-collapsed) main{margin-right:220px!important}
+html[dir=ltr] body:not(.sidebar-collapsed) .bar,html[dir=ltr] body:not(.sidebar-collapsed) main{margin-right:0!important;margin-left:220px!important}
+@media(max-width:730px){
+ body:not(.sidebar-collapsed) .bar,body:not(.sidebar-collapsed) main{margin-right:0!important;margin-left:0!important}
+ html[dir=ltr] .nav-side{right:auto!important;left:0!important;transform:translateX(-110%)}
+ html[dir=ltr] body.nav-open .nav-side{transform:translateX(0)}
+}
 @media(prefers-reduced-motion:reduce){.nav-side,.bar,main,#navOverlay{transition:none!important}}
 
 </style>
