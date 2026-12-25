@@ -86,3 +86,23 @@ without reconciling changes.
 For hardware recovery, obtain a firmware-specific verified backup and tested
 rollback procedure using vendor tools and a lab OLT. Automated hardware
 configuration backup/restore/apply is intentionally not certified or enabled.
+
+
+### Encrypted whole-panel state backup
+While the service is stopped, run the following from the checkout using an
+authorized root shell with the existing OLT_BACKUP_KEY securely loaded in the
+environment (do not put keys in shell history or the repository). This uses the
+standard deployment state filenames; custom paths must be staged under these
+names first. The destination directory for restore must not exist.
+
+```sh
+.venv/bin/python web-source/state_backup.py backup /var/lib/olt-manager /root/olt-state-20261225.enc
+.venv/bin/python web-source/state_backup.py inspect /root/olt-state-20261225.enc
+.venv/bin/python web-source/state_backup.py restore-new /root/olt-state-20261225.enc /root/olt-recovered
+```
+
+The archive is authenticated-encrypted and validates file integrity before
+recovery. Separately back up the service environment and verified known_hosts
+securely; the credentials key must match the encrypted device passwords.
+Review recovered device IDs, profiles and revisions before a manual migration.
+The tool does not overwrite existing live data or send OLT commands.
