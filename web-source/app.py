@@ -233,7 +233,14 @@ class Conn:
                     self._send(" ")
                     scan_more = len(buf)
                 elif ENTER_PROMPT.search(ANSI.sub("", buf[scan_enter:]).rstrip()):
-                    # Huawei read-only display commands can require an empty CR\n                    # to select the default argument. Never acknowledge other prompts.\n                    tail = ANSI.sub("", buf[scan_enter:]).rstrip().split("\n")[-1].strip()\n                    safe_default = (cmd.startswith("display ")\n                                    and re.fullmatch(r"\{\s*<cr>(?:\|[^{}\r\n]+)?\s*\}\s*:", tail, re.I)\n                                    and scan_enter == 0)\n                    if production() and not safe_default:\n                        self.close()\n                        raise OLTError("Unexpected interactive prompt; reconnect required")
+                    # Huawei read-only display commands can require an empty CR.
+                    tail = ANSI.sub("", buf[scan_enter:]).rstrip().split("\n")[-1].strip()
+                    safe_default = (cmd.startswith("display ")
+                                    and re.fullmatch(r"\{\s*<cr>(?:\|[^{}\r\n]+)?\s*\}\s*:", tail, re.I)
+                                    and scan_enter == 0)
+                    if production() and not safe_default:
+                        self.close()
+                        raise OLTError("Unexpected interactive prompt; reconnect required")
                     self._send("\n")
                     scan_enter = len(buf)
                 continue
