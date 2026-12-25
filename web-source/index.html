@@ -1175,7 +1175,7 @@ html[dir=ltr] body:not(.sidebar-collapsed) .bar,html[dir=ltr] body:not(.sidebar-
     <div class="traffic-kpis" id="trafficKpis"></div>
     <div class="traffic-main">
       <article class="traffic-card"><div class="traffic-card-head"><h2 id="trafficChartTitle">روند ترافیک Interface 0/8/0</h2><div class="traffic-legend"><span><i style="background:#0b9fbd"></i>Upstream</span><span><i style="background:#8b65d6"></i>Downstream</span></div></div><div id="trafficChart"></div><div class="traffic-foot" id="trafficChartFoot">پس از دریافت اولین نمونه، نمودار شروع به رسم می‌کند.</div></article>
-      <article class="traffic-card"><div class="traffic-card-head"><h2>نمونه فعلی</h2><span class="badge" id="trafficSampleTime">بدون نمونه</span></div><div id="trafficSelectedDetail" class="traffic-current-grid"></div><details class="ops-raw" style="margin-top:14px"><summary>نمایش خروجی CLI</summary><pre class="code" id="trafficRaw">هنوز داده‌ای دریافت نشده است.</pre></details></article>
+      <article class="traffic-card"><div class="traffic-card-head"><h2>آخرین قرائت</h2><span class="badge" id="trafficSampleTime">بدون نمونه</span></div><div id="trafficSelectedDetail" class="traffic-current-grid"></div><details class="ops-raw" style="margin-top:14px"><summary>نمایش خروجی CLI</summary><pre class="code" id="trafficRaw">هنوز داده‌ای دریافت نشده است.</pre></details></article>
     </div>
     <div class="traffic-card"><div class="traffic-card-head"><h2>وضعیت ترافیک همه Interfaceهای انتخابی</h2><span class="muted small" id="trafficPortSummary">—</span></div><div class="traffic-port-grid" id="trafficPortGrid"></div><p class="traffic-foot">نرخ‌ها مستقیماً از خروجی «display port traffic» خوانده می‌شوند؛ در صورت خطای دستور یا نبود خروجی عدد صفر فرض نمی‌شود. این روش Polling از CLI است، نه SNMP Trap یا Streaming telemetry.</p></div>
   </section>
@@ -1331,7 +1331,7 @@ function setConnected(st) {
   S.deviceId=st.device_id;
   S.connected=!!st.connected;
   $("#conn").hidden=!S.connected;
-  $("#connectionLabel").textContent=S.connected?"متصل به دستگاه":"پیش‌نمایش آفلاین";
+  $("#connectionLabel").textContent=S.connected?"متصل به دستگاه":"قطع اتصال";
   $("#connectionIndicator").style.background=S.connected?"#e6f8ef":"#fff2d7";
   $("#connectionIndicator").style.color=S.connected?"#10855a":"#966a1c";
   $("#connectNav").hidden=S.connected;
@@ -2071,7 +2071,7 @@ function renderModernDashboard(){
 
  if(!live){
   target.append(h("div",{class:"dash-notice"},
-   h("div",{},h("strong",{text:"حالت پیش‌نمایش · اتصال برقرار نیست"}),
+   h("div",{},h("strong",{text:"اتصال به OLT برقرار نیست"}),
     h("div",{text:"اطلاعات شاسی، نسخه و شاخص‌های عملیاتی پس از اتصال و دریافت پاسخ واقعی از OLT نمایش داده می‌شوند."})),
    h("button",{class:"btn primary small",type:"button",onclick:()=>setTab("connect"),text:"اتصال به OLT"})));
  }else if(!complete){
@@ -2237,7 +2237,7 @@ function renderModernDashboard(){
 
  const end=h("p",{class:"ops-note",text:
   (live?"داده‌های نمایش‌داده‌شده مربوط به آخرین بازخوانی هستند، نه جریان لحظه‌ای. ":
-   "اطلاعات شاسی و نسخه فوق نمونه غیرزنده بر اساس خروجی‌های قبلی شما هستند. ")+
+   "اطلاعات شاسی و نسخه پس از اتصال و قرائت مستقیم از OLT نمایش داده می‌شوند. ")+
   "Software: "+txt(version.version)+" · Patch: "+txt(version.patch)+" · "+
   (boardKnown?installed+" کارت شناسایی‌شده":"تعداد کارت‌ها نامشخص")+
   " · Uptime: "+txt(version.uptime)+". در صورت عدم امکان تفسیر خروجی، «—» نمایش داده می‌شود."
@@ -2248,7 +2248,7 @@ function renderModernDashboard(){
  if(complete){
   const at=Math.min(...["system","inventory","resource","uplinks","alarms"].map(k=>operatorCache[k].collected_at||0));
   last.textContent="آخرین دریافت: "+new Date(at*1000).toLocaleString("fa-IR");
- }else last.textContent=live?"در انتظار تکمیل داده‌ها":"نمونه آفلاین";
+ }else last.textContent=live?"در انتظار تکمیل داده‌ها":"داده زنده موجود نیست";
  $("#dashRefresh").disabled=!live;
  mountDashboardLayout();
 }
@@ -2332,9 +2332,6 @@ async function boot() {
     if (st.connected) loadAutofind();
   } catch (e) { console.error(e); }
 }
-setConnected({connected:false});
-boot();
-
 /* ── Local dashboard editor adapted from MikroDash interaction patterns ── */
 let dashboardLayoutSaved=cleanDashboardLayout(store.get("olt.dashboard.layout.v1",{}));
 let dashboardLayoutDraft=dashboardLayoutSaved,dashboardLayoutEditing=false,dashboardLayoutBound=false,dashboardDraggingId="";
@@ -2365,6 +2362,10 @@ $("#directionToggle")?.addEventListener("click",()=>{store.set("olt.direction",d
 $("#navToggle")?.addEventListener("click",()=>{if(matchMedia("(max-width:730px)").matches)document.body.classList.toggle("nav-open");else document.body.classList.toggle("sidebar-collapsed")});
 $("#navOverlay")?.addEventListener("click",()=>document.body.classList.remove("nav-open"));
 document.querySelectorAll("#tabs [data-tab]").forEach(b=>b.addEventListener("click",()=>document.body.classList.remove("nav-open")));
+
+
+setConnected({connected:false});
+boot();
 
 </script>
 </body>
