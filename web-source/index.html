@@ -1078,6 +1078,13 @@ html[dir=ltr] body:not(.sidebar-collapsed) .bar,html[dir=ltr] body:not(.sidebar-
 }
 @media(prefers-reduced-motion:reduce){.nav-side,.bar,main,#navOverlay{transition:none!important}}
 
+
+.board-port-status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px;margin:10px 0}
+.board-port-status{min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel)}
+.board-port-status.ok{border-inline-start:3px solid var(--ok)}.board-port-status.bad{border-inline-start:3px solid var(--bad)}
+.board-port-status-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.board-port-status pre{max-height:135px;margin:0;white-space:pre-wrap;overflow:auto}
+
 </style>
 </head>
 <body>
@@ -1837,26 +1844,36 @@ function ma5683Chassis(entry) {
 }
 
 async function showBoardDetails(slot, board) {
-  dialog(h("h3",{text:`جزئیات کارت اسلات ${slot}`}),
+  dialog(h("h3",{text:"جزئیات کارت اسلات "+slot}),
     h("div",{class:"row",style:"align-items:center"},h("span",{class:"spin"}),"در حال دریافت اطلاعات زنده کارت و پورت‌ها از OLT…"));
   try {
-    const data=await api(`/api/board/${slot}`);
+    const data=await api("/api/board/"+slot);
     const ports=h("div",{class:"board-pon-grid"});
-    if(data.ports.length) {
+    if(Array.isArray(data.ports)&&data.ports.length) {
       data.ports.forEach(fsp=>ports.append(h("button",{class:"btn small",type:"button",onclick:()=>{
-        dlg.close(); setTab("ports");
+        dlg.close();setTab("ports");
         if(!S.ports.includes(fsp)){S.ports.push(fsp);store.set("olt.ports",S.ports);}
         loadPort(fsp);
       }},h("span",{class:"mono ltr",text:fsp})," · مشاهده ONTها")));
-    } else {
-      ports.append(operatorEmpty("شناسه پورت‌ها از خروجی CLI این کارت قابل استخراج نبود؛ هیچ پورتی به‌صورت حدسی ساخته نشده است."));
-    }
+    } else ports.append(operatorEmpty("شناسه پورت‌ها از خروجی CLI این کارت قابل استخراج نبود؛ هیچ پورتی به‌صورت حدسی ساخته نشده است."));
+    const portStatus=h("div",{class:"board-port-status-grid"});
+    if(Array.isArray(data.port_info)&&data.port_info.length){
+      data.port_info.forEach(item=>{
+        const card=h("article",{class:"board-port-status "+(item.ok?"ok":"bad")});
+        card.append(h("div",{class:"board-port-status-head"},
+          h("strong",{text:"PON "+item.port_id}),
+          h("span",{class:"badge "+(item.ok?"good":"bad"),text:item.ok?"پاسخ دریافت شد":"خطا در قرائت"})));
+        card.append(h("pre",{class:"code",text:String(item.raw||"").slice(0,1200)}));
+        portStatus.append(card);
+      });
+    }else portStatus.append(operatorEmpty("خروجی وضعیت پورت GPON در API فعلی موجود نیست."));
     const raw=h("details",{class:"ops-raw"},h("summary",{text:"خروجی خام جزئیات کارت"}),h("pre",{class:"code",text:data.detail||"بدون خروجی"}));
     const rawPorts=h("details",{class:"ops-raw"},h("summary",{text:"خروجی خام وضعیت پورت‌ها"}),h("pre",{class:"code",text:data.port_state||data.port_error||"بدون خروجی"}));
-    const rawPortInfo=h("details",{class:"ops-raw"},h("summary",{text:"خروجی خام اطلاعات تک‌تک پورت‌ها"}),h("pre",{class:"code",text:(data.port_info||[]).map(x=>"Port "+x.port_id+"\\n"+x.raw).join("\\n\\n")||"بدون خروجی"}));
-    dialog(h("h3",{text:`اسلات ${slot} · ${data.board.board||board.model}`}),
+    const rawPortInfo=h("details",{class:"ops-raw"},h("summary",{text:"خروجی خام اطلاعات تک‌تک پورت‌ها"}),h("pre",{class:"code",text:(data.port_info||[]).map(x=>"Port "+x.port_id+"\n"+x.raw).join("\n\n")||"بدون خروجی"}));
+    dialog(h("h3",{text:"اسلات "+slot+" · "+(data.board.board||board.model)}),
       h("div",{class:"row"},badge("وضعیت",data.board.status),badge("نوع کارت",data.board.board)),
-      h("h3",{text:"پورت‌های شناسایی‌شده"}),ports,
+      h("h3",{text:"نتیجه قرائت پورت‌های GPON"}),portStatus,
+      h("h3",{text:"شناسه‌های پورت قابل استفاده"}),ports,
       data.port_error?h("div",{class:"err",text:"خواندن وضعیت پورت‌ها: "+data.port_error}):null,
       raw,rawPorts,rawPortInfo,h("div",{class:"actions"},closeBtn()));
   } catch(e) {
@@ -1995,20 +2012,18 @@ function machineMetric(label,value,suffix,percent,caption) {
 }
 function physicalChassis(boards,live) {
  const panel=sec("نمای فیزیکی شاسی و کارت‌ها","▦",live?"کارت‌های شناسایی‌شده از خروجی OLT":"اطلاعات زنده در دسترس نیست");
- const entries=parseMA5683TBoards(boards);
- const found=[...entries.entries()].sort((a,b)=>a[0]-b[0]);
+ const entries=parseMA5683TBoards(boards),found=[...entries.entries()].sort((a,b)=>a[0]-b[0]);
  if(!live||!boards?.supported){panel.append(operatorEmpty("برای نمایش شاسی باید به OLT متصل شوید و خروجی Inventory با موفقیت دریافت شود."));return panel;}
  if(!found.length){panel.append(operatorEmpty("هیچ اسلات یا کارتی از خروجی فعلی OLT قابل تشخیص نیست؛ جایگاه سخت‌افزاری حدس زده نمی‌شود."));return panel;}
  const rack=h("div",{class:"dash-slots dash-slots-live"});
+ function selectSlot(slot,board){showBoardDetails(slot,board);}
  found.forEach(([slot,b])=>{
-  const installed=!!b?.model;
-  const abnormal=installed&&!/^(Normal|Active_normal|Standby_normal)$/i.test(b.status||"");
+  const installed=!!b?.model,abnormal=installed&&!/^(Normal|Active_normal|Standby_normal)$/i.test(b.status||"");
   const card=h(installed?"button":"div",{class:"dash-slot "+(installed?"filled":"empty-slot")+(abnormal?" problem":""),type:installed?"button":null,title:"Slot "+slot+" · "+(b.model||"خالی/نامشخص")},
-   h("div",{class:"slot-n",text:String(slot)}),
-   h("div",{class:"slot-model",text:b.model||"خالی در خروجی"}),
+   h("div",{class:"slot-n",text:String(slot)}),h("div",{class:"slot-model",text:b.model||"خالی در خروجی"}),
    h("span",{class:"slot-status "+(abnormal?"bad":"ok"),text:b.status||"بدون وضعیت"}),
    h("div",{class:"slot-kind",text:installed?"کارت شناسایی‌شده":"اسلات گزارش‌شده"}));
-  if(installed)card.onclick=()=>showBoardDetails(slot,b);
+  if(installed)card.onclick=()=>selectSlot(slot,b);
   rack.append(card);
  });
  panel.append(h("div",{class:"dash-chassis"},rack));
@@ -2109,7 +2124,7 @@ function renderModernDashboard(){
 
  /* کارت‌های سخت‌افزاری و نسخه؛ جایگزین بخش Software در الگوی aaPanel */
  const homeGrid=h("div",{class:"ap-home-grid"});
- const software=sec("ماژول‌ها و نرم‌افزار","▣",live?"اطلاعات دریافت‌شده از OLT":"پیش‌نمایش غیرزنده");
+ const software=sec("ماژول‌ها و نرم‌افزار","▣",live?"اطلاعات دریافت‌شده از OLT":"پس از اتصال به OLT");
  const facts=h("div",{class:"ap-software-facts"});
  const fact=(label,value,ltr)=>h("div",{class:"ap-software-fact"},
   h("small",{text:label}),h("strong",{class:ltr?"ltr":"" ,text:txt(value)}));
@@ -2139,7 +2154,7 @@ function renderModernDashboard(){
    h("span",{class:"ap-module-state "+stateClass,text:stateLabel})
   ));
  });
- if(!moduleEntries.length)modules.append(h("div",{class:"dash-empty",text:live?"اطلاعات کارت‌ها از OLT دریافت نشده است.":"اطلاعات کارت‌ها در حالت پیش‌نمایش موجود نیست."}));
+ if(!moduleEntries.length)modules.append(h("div",{class:"dash-empty",text:live?"اطلاعات کارت‌ها از OLT دریافت نشده است.":"اطلاعات کارت‌ها پس از اتصال به OLT نمایش داده می‌شود."}));
  software.append(modules);
  homeGrid.append(software);
 
@@ -2164,7 +2179,7 @@ function renderModernDashboard(){
  homeGrid.append(traffic);
  target.append(homeGrid);
 
- /* نمای شاسی قبلی بدون تغییر در منطق انتخاب کارت و پورت */
+ /* شاسی پویا: فقط کارت‌های موجود در خروجی Inventory */
  target.append(physicalChassis(boards,live&&!!boards?.supported));
 
  /* ظرفیت GPON و وضعیت Uplink / فن */
