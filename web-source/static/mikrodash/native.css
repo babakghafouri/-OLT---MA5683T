@@ -89,7 +89,7 @@ html[data-theme="light"]{--select-chevron:url("data:image/svg+xml,%3csvg xmlns='
 .card-badge{font-family:var(--font-mono);font-size:.68rem;font-weight:600;padding:.15em .55em;border-radius:4px;background:var(--card-badge-bg);color:var(--card-badge-color);border:none;line-height:1.5;
       /* A translated pill never wider than its header: it ends in an ellipsis. */
       max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-body{background:var(--bg-deep);background-image:radial-gradient(ellipse 900px 600px at 10% 0%,rgb(from var(--accent-rx) r g b / .05) 0%,transparent 70%),radial-gradient(ellipse 600px 400px at 90% 80%,rgb(from var(--accent-tx) r g b / .04) 0%,transparent 70%);font-family:var(--font-ui);display:flex;min-height:100vh;color:var(--text-main)}
+html body.olt{background:var(--bg-deep);background-image:radial-gradient(ellipse 900px 600px at 10% 0%,rgb(from var(--accent-rx) r g b / .05) 0%,transparent 70%),radial-gradient(ellipse 600px 400px at 90% 80%,rgb(from var(--accent-tx) r g b / .04) 0%,transparent 70%);font-family:var(--font-ui);min-height:100vh;color:var(--text-main)}
 #sidenav{position:fixed;left:0;top:0;bottom:0;z-index:200;width:var(--nav-w);background:var(--nav-bg);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;transition:width .22s cubic-bezier(.4,0,.2,1)}
 #sidenav:hover{width:var(--nav-w-open)}
 .nav-logo{height:52px;display:flex;align-items:center;justify-content:flex-start;padding:0 14px;gap:.55rem;border-bottom:1px solid var(--border);flex-shrink:0;overflow:hidden}

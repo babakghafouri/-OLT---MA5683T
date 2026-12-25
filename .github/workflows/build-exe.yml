@@ -3,6 +3,7 @@ name: Build Windows EXE
 on:
   workflow_dispatch:
   push:
+    # On the UI branch, verify the packaged baseline without publishing a release.
     branches: [main, feature/olt-mikrodash-native-ui]
     paths:
       - "OLT-MA5683T-EMU-Fan-Fixed.zip"

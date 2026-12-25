@@ -75,3 +75,19 @@ body.olt{display:block;margin:0;padding:0;font:14px/1.65 var(--font);color:var(-
 .olt .ap-status-grid .dash-gauge .dial{background:conic-gradient(var(--accent-rx) var(--val,0%),var(--border) 0)}
 .olt .ap-traffic-rate:first-child strong{color:var(--accent-tx)}
 .olt .ap-traffic-rate:last-child strong{color:var(--accent-rx)}
+
+/* MikroDash form controls on OLT fields, including dynamically added FTTH records. */
+html:root{--ctl-h:1.75rem}
+html body.olt :is(input:not([type=checkbox],[type=radio],[type=file],[type=range]),select){max-width:100%;box-sizing:border-box;height:var(--ctl-h);background:var(--bg-field);border:1px solid var(--border-field);border-radius:6px;padding:0 .7rem;font-family:var(--font-mono);font-size:.76rem;line-height:1.2;color:var(--text-main);outline:none;transition:border-color .15s}
+html body.olt :is(input:not([type=checkbox],[type=radio],[type=file],[type=range]),select):focus{border-color:rgb(from var(--accent-rx) r g b / .45);box-shadow:0 0 0 3px rgb(from var(--accent-rx) r g b / .1)}
+html body.olt :is(input:not([type=checkbox],[type=radio],[type=file],[type=range]),select)::placeholder{color:var(--text-muted);opacity:1}
+html body.olt :is(input:not([type=checkbox],[type=radio],[type=file],[type=range]),select):disabled{opacity:.65;cursor:not-allowed}
+
+.olt .ap-status-grid .dash-gauge .dial:after{background:var(--bg-deep)}
+.olt .ap-status-grid .dash-gauge .dial span{color:var(--text-main)}
+.olt :is(.traffic-current-metric,.ops-pair,.ont-detail-property,.traffic-chart,.ont-detail-hero){
+ background:var(--bg-card);border-color:var(--border);color:var(--text-main)
+}
+.olt .traffic-chart text{font-family:var(--font-mono)}
+.olt :is(.ap-module-card,.ap-overview-card,.dash-section,.card){box-shadow:0 4px 24px rgba(0,0,0,.25)}
+html[data-theme=light] .olt .card{box-shadow:0 2px 6px rgba(0,0,0,.08)}

@@ -2,6 +2,7 @@ name: Export packaged application source
 
 on:
   push:
+    # Feature builds validate extraction only. Credentials and write-back are disabled.
     branches: [web-multi-olt, feature/olt-mikrodash-native-ui]
     paths:
       - ".github/workflows/export-source.yml"

@@ -636,9 +636,7 @@ html[data-theme=dark]{
   --ink:#e7f4ff;--mute:#9db0bd;--line:#274254;
   --accent:#2ad2ce;--shadow:0 8px 27px rgba(0,0,0,.20);
 }
-html[data-theme=dark] body{
-  background:radial-gradient(ellipse at 8% 2%,rgba(28,130,165,.12),transparent 34%),linear-gradient(145deg,#091b29,#0d2535);
-}
+
 html[data-theme=dark] .nav-side{
   background:linear-gradient(165deg,rgba(13,43,62,.97),rgba(7,31,47,.96));
   color:#e7f4ff;border-left-color:rgba(255,255,255,.08);
@@ -2357,8 +2355,8 @@ async function boot() {
       h("input", {type: "checkbox", value: s.name, checked: !!s.default, onchange: validate}),
       h("span", {}, s.name, h("small", {text: `gem ${s.gemport}`})))));
     validate();
-    if (st.connected) loadAutofind();
     const target = location.hash.slice(1);
+    if (st.connected && target !== "new") loadAutofind();
     if (target && Array.from(document.querySelectorAll("#tabs [data-tab]")).some(el => el.dataset.tab === target)) setTab(target);
   } catch (e) { console.error(e); }
 }
