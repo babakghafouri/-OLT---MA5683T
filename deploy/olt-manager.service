@@ -1,0 +1,23 @@
+[Unit]
+Description=Admin98 OLT Manager (read-only equipment access)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=olt-manager
+Group=olt-manager
+WorkingDirectory=/opt/olt-manager/web-source
+EnvironmentFile=/etc/olt-manager/olt.env
+ExecStart=/opt/olt-manager/.venv/bin/gunicorn --workers 1 --threads 8 --timeout 300 --bind 127.0.0.1:18080 wsgi:app
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+StateDirectory=olt-manager
+ReadWritePaths=/var/lib/olt-manager
+
+[Install]
+WantedBy=multi-user.target

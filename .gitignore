@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+*.env
+devices.json
+.devices-*
+ftth.sqlite3*
+*.enc
+known_hosts

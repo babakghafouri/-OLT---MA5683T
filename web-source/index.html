@@ -1049,6 +1049,8 @@ main{
     <button class="tab" role="tab" data-tab="ports" aria-selected="false"><span class="nav-ico">◉</span> پورت‌ها و ONT</button>
     <button class="tab" role="tab" data-tab="alarms" aria-selected="false"><span class="nav-ico">♧</span> آلارم‌ها و گزارش</button>
     <button class="tab" role="tab" data-tab="new" aria-selected="false"><span class="nav-ico">＋</span> ثبت ONT جدید <span class="count" id="afCount" hidden>0</span></button>
+    <a class="tab" href="/management">مدیریت OLT</a>
+    <a class="tab" href="/ftth">مدیریت FTTH</a>
   </nav>
   <div class="nav-bottom"><span class="tiny-led"></span> Huawei SmartAX MA5683T <small>OLT Operator Console</small></div>
 </aside>
@@ -1174,7 +1176,7 @@ main{
         </details>
 
         <div class="hr"></div>
-        <label class="switch"><input type="checkbox" id="save" checked> بعد از ثبت، پیکربندی ذخیره شود (save)</label>
+        <label class="switch"><input type="checkbox" id="save"> بعد از ثبت، پیکربندی ذخیره شود (save)</label>
         <div style="margin-top:16px"><button class="btn primary" id="review" type="submit" disabled>بررسی و ثبت</button></div>
       </form>
     </div>
@@ -1237,7 +1239,7 @@ async function api(path, body) {
   const opt = body !== undefined ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : undefined;
   const r = await fetch(path, opt);
   let j = {}; try { j = await r.json(); } catch (e) {}
-  if (r.status === 401 && j.error === "auth") { const pw = prompt("رمز پنل:"); if (pw) { await fetch("/api/login", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({password: pw})}); return api(path, body); } }
+  if (r.status === 401 && j.error === "auth") { const pw = prompt("رمز پنل:"); if (pw) { const login = await fetch("/api/login", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({password: pw})}); if (login.ok) return api(path, body); throw new Error("ورود ناموفق"); } }
   if (!r.ok || j.error) throw new Error(j.error || r.statusText);
   return j;
 }
@@ -1258,7 +1260,7 @@ $("#theme").onclick = () => {
 /* ---------- ناوبری ---------- */
 function setTab(name) {
   if (!S.connected && !["dashboard","connect"].includes(name)) { toast("ابتدا به OLT متصل شوید", true); name="connect"; }
-  document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === name));
+  document.querySelectorAll(".tab[data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === name));
   $("#viewConnect").hidden = name !== "connect";
   $("#viewNew").hidden = name !== "new"; $("#viewPorts").hidden = name !== "ports";
   $("#viewOntDetail").hidden = true;
@@ -1271,9 +1273,16 @@ function setTab(name) {
   } else if (["inventory","resource","alarms"].includes(name)) refreshOperator(name);
   if (name === "ports") renderRack();
 }
-document.querySelectorAll(".tab").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+document.querySelectorAll(".tab[data-tab]").forEach(b => b.onclick = () => setTab(b.dataset.tab));
 $("#connectNav").onclick=()=>setTab(S.connected?"dashboard":"connect");
 function setConnected(st) {
+  if (S.deviceId !== st.device_id || !st.connected) {
+    for (const k of Object.keys(operatorCache)) delete operatorCache[k];
+    scanPortData=null;
+    for (const k of Object.keys(trafficLatest)) delete trafficLatest[k];
+    for (const k of Object.keys(trafficHistory)) delete trafficHistory[k];
+  }
+  S.deviceId=st.device_id;
   S.connected=!!st.connected;
   $("#conn").hidden=!S.connected;
   $("#connectionLabel").textContent=S.connected?"متصل به دستگاه":"پیش‌نمایش آفلاین";
@@ -1323,7 +1332,7 @@ $("#deleteDevice").onclick = async () => {
   const id=$("#deviceSelect").value;
   if(!id){toast("ابتدا یک دستگاه ذخیره‌شده انتخاب کنید",true);return;}
   if(!confirm("دستگاه انتخاب‌شده حذف شود؟"))return;
-  try { const r=await fetch("/api/devices/"+encodeURIComponent(id),{method:"DELETE"}); const j=await r.json(); if(!r.ok)throw new Error(j.error||"خطا در حذف"); toast("دستگاه حذف شد"); await refreshDevices(); }
+  try { const r=await fetch("/api/devices/"+encodeURIComponent(id),{method:"DELETE",headers:{"Content-Type":"application/json"}}); const j=await r.json(); if(!r.ok)throw new Error(j.error||"خطا در حذف"); toast("دستگاه حذف شد"); await refreshDevices(); }
   catch(e){toast(e.message,true);}
 };
 refreshDevices().catch(e=>toast(e.message,true));
@@ -1415,7 +1424,7 @@ $("#newForm").onsubmit = async e => {
       h("div", {class: "small muted", text: "دستورهایی که اجرا می‌شود:"}),
       h("pre", {class: "code", text}),
       h("div", {class: "actions"},
-        h("button", {class: "btn primary", type: "button", onclick: () => runApply(p), text: "اجرا روی OLT"}),
+        h("button", {class: "btn primary", type: "button", disabled: true, title: "فعال‌سازی پس از تکمیل تأیید firmware، backup و دو مرحله‌ای", text: "اجرا غیرفعال (ایمنی)"}),
         closeBtn("انصراف"),
         h("button", {class: "btn", type: "button", onclick: () => navigator.clipboard.writeText(text).then(() => toast("دستورها کپی شد")), text: "کپی دستورها"})));
   } catch (err) { toast(err.message, true); }
@@ -1854,12 +1863,13 @@ function renderOperator(name) {
 }
 async function refreshOperator(name,force=false) {
   if(!S.connected){renderModernDashboard();return;}
+  const deviceId=S.deviceId;
   const target=$(operatorTarget[name]);
   if(!force && operatorSections[name].every(s=>operatorCache[s])){renderOperator(name);return;}
   target.textContent="";target.append(h("div",{class:"row",style:"align-items:center"},h("span",{class:"spin"}),"در حال خواندن وضعیت از OLT…"));
   try {
     for(const section of operatorSections[name]) {
-      if(force||!operatorCache[section]) operatorCache[section]=await api("/api/overview?section="+section);
+      if(force||!operatorCache[section]) { const data=await api("/api/overview?section="+section); if(deviceId!==S.deviceId)return; operatorCache[section]=data; }
     }
     renderOperator(name);
   } catch(e) {

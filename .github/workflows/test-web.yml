@@ -2,12 +2,14 @@ name: Validate web application
 
 on:
   push:
-    branches: [web-multi-olt]
+    branches: [web-multi-olt, feature/ma5683t-ftth-management]
     paths:
       - "web-source/**"
+      - "deploy/**"
+      - "docs/AAPANEL_DEPLOYMENT.md"
       - ".github/workflows/test-web.yml"
   pull_request:
-    branches: [web-multi-olt]
+    branches: [web-multi-olt, feature/ma5683t-ftth-management]
     paths:
       - "web-source/**"
 
@@ -24,15 +26,15 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r web-source/requirements.txt
       - name: Compile Python
-        run: python -m py_compile web-source/app.py web-source/ont_details.py
-      - name: Run chassis inventory unit tests
+        run: python -m compileall -q web-source
+      - name: Run all unit tests
         run: python -m unittest discover -s web-source -p 'test_*.py' -v
       - name: Validate JavaScript syntax
         run: |
           python - <<'PY'
           from pathlib import Path
           import re
-          for name in ("index.html", "management.html"):
+          for name in ("index.html", "management.html", "ftth.html"):
               html = Path("web-source", name).read_text(encoding="utf-8")
               scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
               assert scripts, f"No inline script found in {name}"
@@ -40,3 +42,4 @@ jobs:
           PY
           node --check /tmp/index.html.js
           node --check /tmp/management.html.js
+          node --check /tmp/ftth.html.js

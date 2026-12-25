@@ -6,6 +6,8 @@ OLT Web Panel
 اجرا:  python app.py     سپس باز کردن  http://127.0.0.1:8080
 """
 import json
+import tempfile
+import codecs
 import os
 import re
 import secrets
@@ -18,11 +20,16 @@ from pathlib import Path
 from flask import Flask, jsonify, request, session
 
 from ont_details import parse_ont_details
+from security import production, configure, validate_target, credentials
+from provisioning_safety import ProvisioningDisabled, require_legacy_write_enabled
 
 BASE = Path(__file__).parent
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(16)
 UI_PASSWORD = os.environ.get("UI_PASSWORD", "")
+configure(app)
+_LOGIN_LOCK = threading.Lock()
+_LOGIN_ATTEMPTS = []
 
 ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 MORE = re.compile(r"-{2,}\s*More.*?-{2,}", re.I)
@@ -63,20 +70,28 @@ class Conn:
         self.chan = None
         self.sock = None
         self.prompt = ""
+        self._decoder = codecs.getincrementaldecoder("utf-8")("replace")
+        self._iac = b""
 
     # ---------- انتقال ----------
     def open(self):
+        validate_target(self.host, self.proto, self.port)
+        credentials(self.user, self.password)
         if self.proto == "ssh":
             import paramiko
 
             self.client = paramiko.SSHClient()
-            self.client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+            self.client.load_system_host_keys()
+            known_hosts = os.environ.get("OLT_KNOWN_HOSTS")
+            if known_hosts:
+                self.client.load_host_keys(known_hosts)
+            self.client.set_missing_host_key_policy(paramiko.RejectPolicy())
             self.client.connect(
                 self.host,
                 port=self.port,
                 username=self.user,
                 password=self.password,
-                timeout=10,
+                timeout=10, banner_timeout=10, auth_timeout=10,
                 look_for_keys=False,
                 allow_agent=False,
             )
@@ -87,8 +102,14 @@ class Conn:
             self.sock = socket.create_connection((self.host, self.port), timeout=10)
             self.sock.settimeout(0.5)
             self._login_telnet()  # بعد از ورود، پرامپت را هم دریافت می‌کند
-        self.run("enable")
-        self.run("config")
+        self.password = ""
+        if self.prompt.endswith(">"):
+            self.run("enable")
+        if "(config)" not in self.prompt:
+            self.run("config")
+        if not self.prompt.endswith("(config)#"):
+            self.close()
+            raise OLTError("Expected configuration context not entered")
 
     def close(self):
         for obj in (self.chan, self.client, self.sock):
@@ -102,7 +123,7 @@ class Conn:
     def _send(self, text: str):
         data = text.encode()
         if self.chan:
-            self.chan.send(data)
+            self.chan.sendall(data)
         else:
             self.sock.sendall(data)
 
@@ -115,17 +136,24 @@ class Conn:
         except (socket.timeout, TimeoutError):
             return ""
         except OSError as e:
-            raise OLTError(f"ارتباط قطع شد: {e}")
+            self.close()
+            raise OLTError("ارتباط قطع شد") from e
         if raw == b"" or raw is None:  # بسته شدن واقعی اتصال
+            self.close()
             raise OLTError("ارتباط با OLT قطع شد")
         data = self._telnet_filter(raw) if self.sock else raw
-        return data.decode("utf-8", "ignore")  # ممکن است فقط مذاکرهٔ Telnet باشد و خالی برگردد
+        return self._decoder.decode(data)  # ممکن است فقط مذاکرهٔ Telnet باشد و خالی برگردد
 
     def _telnet_filter(self, data: bytes) -> bytes:
+        data = self._iac + data
+        self._iac = b""
         out = bytearray()
         i = 0
         while i < len(data):
             b = data[i]
+            if b == 255 and (i + 1 >= len(data) or (data[i+1] in (251,252,253,254) and i+2 >= len(data))):
+                self._iac = data[i:]
+                break
             if b == 255 and i + 1 < len(data):
                 cmd = data[i + 1]
                 if cmd in (251, 253) and i + 2 < len(data):  # WILL / DO
@@ -148,9 +176,9 @@ class Conn:
         return bytes(out)
 
     def _login_telnet(self):
-        buf, end = "", time.time() + 20
+        buf, end = "", time.monotonic() + 20
         sent_user = sent_pw = False
-        while time.time() < end:
+        while time.monotonic() < end:
             buf += self._recv()
             low = ANSI.sub("", buf).lower().rstrip()
             if not sent_user and re.search(r"(user ?name|login)\s*:$", low):
@@ -167,35 +195,47 @@ class Conn:
                 # شکست ورود فقط وقتی است که OLT دوباره نام کاربری بخواهد
                 # (بنر «User fail login information» بعد از ورود موفق هم نمایش داده می‌شود)
                 if re.search(r"(user ?name|login)\s*:$", low) or "upper limit" in low:
-                    raise OLTError("ورود ناموفق بود (نام کاربری/رمز رد شد یا محدودیت تعداد تلاش). پاسخ OLT: " + repr(clean(buf)[-300:]))
-        raise OLTError("زمان ورود (login) به پایان رسید. آخرین خروجی: " + repr(clean(buf)[-300:]))
+                    raise OLTError("ورود ناموفق بود (نام کاربری/رمز رد شد یا محدودیت تعداد تلاش). پاسخ OLT: ")
+        raise OLTError("زمان ورود (login) به پایان رسید. آخرین خروجی: ")
 
     def _wait_prompt(self, timeout):
-        buf, end = "", time.time() + timeout
-        while time.time() < end:
+        buf, end = "", time.monotonic() + timeout
+        while time.monotonic() < end:
             chunk = self._recv()
             buf += chunk
             last = clean(buf).split("\n")[-1].strip() if buf.strip() else ""
             if not chunk and PROMPT.match(last):
                 self.prompt = last
                 return
-        raise OLTError("پرامپت OLT دریافت نشد. آخرین خروجی دریافتی: " + repr(clean(buf)[-300:]))
+        raise OLTError("پرامپت OLT دریافت نشد. آخرین خروجی دریافتی: ")
 
     # ---------- اجرای دستور ----------
     def run(self, cmd: str, timeout: int = 30) -> str:
+        if "\n" in cmd or "\r" in cmd:
+            raise OLTError("Multiline CLI commands forbidden")
+        if production() and not (cmd.startswith("display ") or cmd in ("enable", "config", "quit") or re.fullmatch(r"interface (?:gpon|giu) \d+/\d+", cmd)):
+            raise ProvisioningDisabled("Production CLI is read-only")
+        if self.chan is None and self.sock is None:
+            raise OLTError("ارتباط با OLT قطع شد")
         self._send(cmd + "\n")
         buf = ""
         scan_more = 0
         scan_enter = 0
-        end = time.time() + timeout
-        while time.time() < end:
+        end = time.monotonic() + timeout
+        while time.monotonic() < end:
             chunk = self._recv()
             if chunk:
                 buf += chunk
+                if len(buf) > 8 * 1024 * 1024:
+                    self.close()
+                    raise OLTError("CLI output limit exceeded")
                 if MORE.search(buf[scan_more:]):
                     self._send(" ")
                     scan_more = len(buf)
                 elif ENTER_PROMPT.search(ANSI.sub("", buf[scan_enter:]).rstrip()):
+                    if production():
+                        self.close()
+                        raise OLTError("Unexpected interactive prompt; reconnect required")
                     self._send("\n")
                     scan_enter = len(buf)
                 continue
@@ -207,6 +247,7 @@ class Conn:
                 if lines and cmd and cmd.strip() in lines[0]:
                     lines = lines[1:]
                 return "\n".join(lines[:-1]).strip("\n")
+        self.close()
         raise OLTError(f"پاسخ دستور «{cmd}» در زمان مقرر نرسید")
 
     def reset(self):
@@ -224,35 +265,42 @@ import uuid
 DEVICE_FILE = Path(os.environ.get("OLT_DEVICE_FILE", str(BASE / "devices.json")))
 _ACTIVE_CONN = ContextVar("active_olt_connection", default=None)
 _MANAGER_LOCK = threading.RLock()
+_CATALOG_LOCK = threading.RLock()
+
+def catalog_transaction(fn):
+    @wraps(fn)
+    def wrapped(*args, **kwargs):
+        with _CATALOG_LOCK:
+            return fn(*args, **kwargs)
+    return wrapped
 
 
 class ConnectionManager:
     def __init__(self):
         self.connections = {}
-        self.locks = {}
+        self.locks = [threading.RLock() for _ in range(64)]
 
     def get(self, device_id):
         with _MANAGER_LOCK:
             return self.connections.get(device_id)
 
     def add(self, device_id, conn):
-        with _MANAGER_LOCK:
+        with self.lock_for(device_id), _MANAGER_LOCK:
             previous = self.connections.get(device_id)
             if previous:
                 previous.close()
             self.connections[device_id] = conn
-            self.locks.setdefault(device_id, threading.RLock())
+
 
     def remove(self, device_id):
-        with _MANAGER_LOCK:
-            conn = self.connections.pop(device_id, None)
-            self.locks.pop(device_id, None)
-        if conn:
-            conn.close()
+        with self.lock_for(device_id):
+            with _MANAGER_LOCK:
+                conn = self.connections.pop(device_id, None)
+            if conn:
+                conn.close()
 
     def lock_for(self, device_id):
-        with _MANAGER_LOCK:
-            return self.locks.setdefault(device_id, threading.RLock())
+        return self.locks[hash(device_id) % len(self.locks)]
 
 
 MANAGER = ConnectionManager()
@@ -287,18 +335,24 @@ def load_devices():
         return []
     try:
         data = json.loads(DEVICE_FILE.read_text("utf-8"))
-        return data if isinstance(data, list) else []
-    except (OSError, ValueError):
-        return []
+        if not isinstance(data, list) or not all(isinstance(item, dict) for item in data):
+            raise ValueError("Invalid device catalog")
+        return data
+    except (OSError, ValueError) as exc:
+        raise OLTError("Device catalog cannot be read; refusing to overwrite") from exc
 
 
 def save_devices(items):
     DEVICE_FILE.parent.mkdir(parents=True, exist_ok=True)
-    tmp = DEVICE_FILE.with_suffix(".tmp")
-    tmp.write_text(json.dumps(items, ensure_ascii=False, indent=2), "utf-8")
-    os.chmod(tmp, 0o600)
-    tmp.replace(DEVICE_FILE)
-    os.chmod(DEVICE_FILE, 0o600)
+    fd, name = tempfile.mkstemp(dir=DEVICE_FILE.parent, prefix=".devices-")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            json.dump(items, stream, ensure_ascii=False, indent=2)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(name, DEVICE_FILE)
+    finally:
+        Path(name).unlink(missing_ok=True)
 
 
 def public_device(item):
@@ -309,15 +363,17 @@ def need_conn(fn):
     @wraps(fn)
     def wrapper(*a, **k):
         device_id = session.get("active_olt_id")
-        conn = MANAGER.get(device_id) if device_id else None
-        if conn is None:
-            return jsonify(error="ابتدا به یک OLT متصل شوید"), 400
         with MANAGER.lock_for(device_id):
+            conn = MANAGER.get(device_id) if device_id else None
+            if conn is None:
+                return jsonify(error="ابتدا به یک OLT متصل شوید"), 400
             token = _ACTIVE_CONN.set(conn)
             try:
                 return fn(*a, **k)
             finally:
                 _ACTIVE_CONN.reset(token)
+                if isinstance(conn, Conn) and conn.chan is None and conn.sock is None:
+                    MANAGER.remove(device_id)
     return wrapper
 
 
@@ -326,20 +382,21 @@ def on_error(e):
     from werkzeug.exceptions import HTTPException
     if isinstance(e, HTTPException):
         return e
-    print(f"[ERROR] {request.path}: {e.__class__.__name__}: {e}", flush=True)
-    device_id = session.get("active_olt_id")
-    conn = MANAGER.get(device_id) if device_id else None
-    if isinstance(e, OLTError) and conn is not None and "قطع" in str(e):
-        MANAGER.remove(device_id)
-    code = 400 if isinstance(e, (OLTError, ValueError)) else 500
-    return jsonify(error=str(e) or e.__class__.__name__), code
+    app.logger.warning("Request failed: %s (%s)", request.path, type(e).__name__)
+    code = 403 if isinstance(e, ProvisioningDisabled) else (400 if isinstance(e, (OLTError, ValueError)) else 500)
+    return jsonify(error=(str(e) if code != 500 else "Internal server error")), code
 
 
 @app.before_request
 def guard():
+    if request.is_json and request.method in ("POST", "PUT") and not isinstance(request.get_json(silent=True), dict):
+        return jsonify(error="Expected JSON object"), 400
+    if production() and request.method not in ("GET", "HEAD", "OPTIONS"):
+        if request.headers.get("Origin") != os.environ["OLT_PUBLIC_ORIGIN"] or not request.is_json:
+            return jsonify(error="Invalid request origin or content type"), 403
     if not UI_PASSWORD:
         return None
-    if request.path in ("/", "/management", "/api/login"):
+    if request.path in ("/", "/management", "/ftth", "/healthz", "/api/login"):
         return None
     if not session.get("auth"):
         return jsonify(error="auth"), 401
@@ -404,10 +461,12 @@ def build_plan(d: dict):
     f, s, p = parse_fsp(d.get("fsp", ""))
     try:
         ont_id = int(d.get("ont_id"))
-        lp = int(d.get("lineprofile", 12))
-        sp = int(d.get("srvprofile", 12))
-    except (TypeError, ValueError):
+        lp = int(d["lineprofile"])
+        sp = int(d["srvprofile"])
+    except (TypeError, ValueError, KeyError):
         raise ValueError("ONT-ID و شماره پروفایل‌ها باید عدد باشند")
+    if not 0 <= lp <= 65535 or not 0 <= sp <= 65535:
+        raise ValueError("Invalid profile ID")
     if not 0 <= ont_id <= 127:
         raise ValueError("ONT-ID باید بین 0 تا 127 باشد")
     sn = str(d.get("sn", "")).strip()
@@ -419,6 +478,8 @@ def build_plan(d: dict):
 
     catalog = {x["name"]: x for x in load_services()}
     chosen = d.get("services") or []
+    if not isinstance(chosen, list) or not all(isinstance(n, str) for n in chosen) or len(set(chosen)) != len(chosen):
+        raise ValueError("Invalid or duplicate services")
     unknown = [n for n in chosen if n not in catalog]
     if unknown:
         raise ValueError(f"سرویس ناشناخته: {unknown[0]}")
@@ -438,7 +499,7 @@ def build_plan(d: dict):
             f"service-port vlan {v} gpon {f}/{s}/{p} ont {ont_id} gemport {g} "
             f"multi-service user-vlan {v} tag-transform translate"
         )
-    if d.get("save", True):
+    if d.get("save", False) is True:
         cmds.append("save")
     return {"commands": cmds, "fsp": (f, s, p), "ont_id": ont_id}
 
@@ -446,7 +507,9 @@ def build_plan(d: dict):
 def do_verify(f, s, p, ont_id):
     info = CONN.run(f"display ont info {f} {s} {p} {ont_id}")
     sps = CONN.run(f"display service-port port {f}/{s}/{p} ont {ont_id}")
-    CONN.run(f"interface gpon {f}/{s}")
+    entered = CONN.run(f"interface gpon {f}/{s}")
+    if ERR.search(entered) or not re.search(rf"\(config-if-gpon-{f}/{s}\)", CONN.prompt, re.I):
+        raise OLTError("GPON context not confirmed")
     try:
         optical = CONN.run(f"display ont optical-info {p} {ont_id}")
     finally:
@@ -485,7 +548,16 @@ def management_dashboard():
 @app.post("/api/login")
 def api_login():
     pw = str((request.get_json(force=True) or {}).get("password", ""))
-    if UI_PASSWORD and secrets.compare_digest(pw, UI_PASSWORD):
+    if production():
+        with _LOGIN_LOCK:
+            now = time.monotonic()
+            _LOGIN_ATTEMPTS[:] = [t for t in _LOGIN_ATTEMPTS if now - t < 60]
+            if len(_LOGIN_ATTEMPTS) >= 10:
+                return jsonify(error="Try again later"), 429
+            _LOGIN_ATTEMPTS.append(now)
+    if UI_PASSWORD and secrets.compare_digest(pw.encode(), UI_PASSWORD.encode()):
+        session.clear()
+        session.permanent = True
         session["auth"] = True
         return jsonify(ok=True)
     return jsonify(error="رمز اشتباه است"), 401
@@ -499,6 +571,7 @@ def api_devices():
 
 
 @app.post("/api/devices")
+@catalog_transaction
 def api_add_device():
     d = request.get_json(force=True) or {}
     name, host = str(d.get("name", "")).strip(), str(d.get("host", "")).strip()
@@ -512,6 +585,7 @@ def api_add_device():
     port = int(d.get("port") or (22 if proto == "ssh" else 23))
     if not 1 <= port <= 65535:
         raise ValueError("پورت نامعتبر است")
+    validate_target(host, proto, port)
     mode = d.get("credential_mode", "session")
     if mode not in ("session", "encrypted"):
         raise ValueError("حالت نگهداری رمز نامعتبر است")
@@ -534,6 +608,7 @@ def api_add_device():
 
 
 @app.put("/api/devices/<device_id>")
+@catalog_transaction
 def api_update_device(device_id):
     d = request.get_json(force=True) or {}
     items = load_devices()
@@ -559,6 +634,7 @@ def api_update_device(device_id):
     if not 1 <= port <= 65535:
         raise ValueError("پورت نامعتبر است")
 
+    validate_target(host, proto, port)
     mode = d.get("credential_mode", item.get("credential_mode", "session"))
     if mode not in ("session", "encrypted"):
         raise ValueError("حالت نگهداری رمز نامعتبر است")
@@ -571,6 +647,8 @@ def api_update_device(device_id):
         if password:
             from cryptography.fernet import Fernet
             item["password_enc"] = Fernet(key.encode()).encrypt(password.encode()).decode()
+        elif (host, port, proto, username) != (item.get("host"), item.get("port"), item.get("proto"), item.get("username")):
+            raise ValueError("Re-enter password when connection details change")
         elif not item.get("password_enc"):
             raise ValueError("برای فعال‌کردن ذخیره رمزنگاری‌شده، رمز عبور الزامی است")
         if not username:
@@ -599,6 +677,7 @@ def api_disconnect_device(device_id):
 
 
 @app.delete("/api/devices/<device_id>")
+@catalog_transaction
 def api_delete_device(device_id):
     items = load_devices()
     kept = [x for x in items if x.get("id") != device_id]
@@ -639,10 +718,13 @@ def api_services():
 
 
 @app.post("/api/connect")
+@catalog_transaction
 def api_connect():
     d = request.get_json(force=True) or {}
     device_id = str(d.get("device_id", "")).strip()
     saved = next((x for x in load_devices() if x.get("id") == device_id), None) if device_id else None
+    if device_id and not saved:
+        return jsonify(error="Unknown OLT device"), 404
     if saved:
         host, proto, port = saved["host"], saved["proto"], int(saved["port"])
         user = str(d.get("user") or saved.get("username") or "").strip()
@@ -659,6 +741,8 @@ def api_connect():
         user, password = str(d.get("user", "")).strip(), str(d.get("password", ""))
     if proto not in ("ssh", "telnet") or not HOST_RE.match(host) or not 1 <= port <= 65535:
         raise ValueError("مشخصات اتصال OLT نامعتبر است")
+    validate_target(host, proto, port)
+    credentials(user, password)
     c = Conn(host, port, proto, user, password)
     try:
         c.open()
@@ -667,6 +751,9 @@ def api_connect():
         raise
     if not device_id:
         device_id = "temporary-" + uuid.uuid4().hex
+    old_id = session.get("active_olt_id", "")
+    if old_id.startswith("temporary-") and old_id != device_id:
+        MANAGER.remove(old_id)
     MANAGER.add(device_id, c)
     session["active_olt_id"] = device_id
     return jsonify(ok=True, prompt=c.prompt, device_id=device_id)
@@ -685,6 +772,8 @@ def api_disconnect():
 @need_conn
 def api_autofind():
     out = CONN.run("display ont autofind all", timeout=60)
+    if OVERVIEW_ERROR.search(out) or not out.strip():
+        raise OLTError("Autofind query failed or returned no usable output")
     return jsonify(items=parse_autofind(out), raw=out)
 
 
@@ -693,21 +782,27 @@ def api_autofind():
 def api_port():
     f, s, p = parse_fsp(request.args.get("fsp", ""))
     out = CONN.run(f"display ont info {f} {s} {p} all", timeout=60)
+    if OVERVIEW_ERROR.search(out) or not out.strip():
+        raise OLTError("ONT query failed or returned no usable output")
     onts = parse_onts(out)
     used = {o["id"] for o in onts}
-    free = next((i for i in range(128) if i not in used), None)
-    return jsonify(onts=onts, next_free=free, raw=out)
+    total = re.search(r"(?im)total\s*(?:number\s+of\s+onts)?\s*[:=]\s*(\d+)", out)
+    complete = bool(total and int(total.group(1)) == len(onts) == len(used))
+    free = next((i for i in range(128) if i not in used), None) if complete else None
+    return jsonify(onts=onts, next_free=free, complete=complete, raw=out)
 
 
 @app.post("/api/plan")
 def api_plan():
     plan = build_plan(request.get_json(force=True) or {})
-    return jsonify(commands=plan["commands"])
+    return jsonify(commands=plan["commands"], verified=False, executable=False)
 
 
 @app.post("/api/apply")
 @need_conn
 def api_apply():
+    # Block unsafe legacy write commands before contacting any connected OLT.
+    require_legacy_write_enabled()
     d = request.get_json(force=True) or {}
     plan = build_plan(d)
     log, ok = [], True
@@ -938,14 +1033,6 @@ def api_traffic():
                    sampled_at=time.time(), poll_mode="CLI polling", host=CONN.host)
 
 
-if __name__ == "__main__":
-    host = os.environ.get("HOST", "127.0.0.1")
-    port = int(os.environ.get("PORT", "8080"))
-    if host != "127.0.0.1" and not UI_PASSWORD:
-        print("!! هشدار: بدون UI_PASSWORD روی شبکه در دسترس است. حتماً UI_PASSWORD تنظیم کنید.")
-    app.run(host=host, port=port, threaded=True)
-
-
 # ---------- MA5683T live chassis map (read-only) ----------
 from chassis_inventory import parse_chassis_inventory, parse_board_ports, gpon_port_count
 
@@ -979,9 +1066,11 @@ def api_board_detail(slot):
     port_error = ""
     entered_gpon = False
     try:
+        if gpon_port_count(board["board"]) is None:
+            return jsonify(slot=slot, board=board, detail=detail, ports=[], port_info=[], port_error="Not a recognized GPON board")
         # MA56xx GPON service-port commands run in GPON interface context.
         interface_out = CONN.run(f"interface gpon 0/{slot}", timeout=25)
-        if ERR.search(interface_out):
+        if ERR.search(interface_out) or not re.search(rf"\(config-if-gpon-0/{slot}\)", CONN.prompt, re.I):
             port_error = interface_out.strip() or "دستگاه ورود به رابط GPON را نپذیرفت"
         else:
             entered_gpon = True
@@ -1015,3 +1104,36 @@ def api_board_detail(slot):
                    port_state=port_state[:30000], port_info=port_info,
                    ports=ports, port_error=port_error,
                    sampled_at=int(time.time()))
+
+
+@app.get("/healthz")
+def health():
+    return jsonify(status="ok", write_enabled=False if production() else None)
+
+@app.after_request
+def secure_headers(response):
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
+
+@app.post("/api/logout")
+def logout():
+    device = session.get("active_olt_id")
+    if device:
+        MANAGER.remove(device)
+    session.clear()
+    return jsonify(ok=True)
+
+from ftth import bp as ftth_blueprint
+app.register_blueprint(ftth_blueprint)
+
+@app.get("/ftth")
+def ftth_page():
+    return (BASE / "ftth.html").read_text("utf-8")
+
+if __name__ == "__main__":
+    if production():
+        raise RuntimeError("Use the WSGI entry point for production")
+    app.run(host="127.0.0.1", port=int(os.environ.get("PORT", "8080")), threaded=True)
