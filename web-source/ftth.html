@@ -1,9 +1,57 @@
 <!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مدیریت FTTH | Admin98</title>
 <style>
-*{box-sizing:border-box}body{font:15px Tahoma,Arial,sans-serif;background:#f2f5fa;color:#17233b;margin:0}header{background:#152c4b;color:white;padding:18px 5%;display:flex;gap:24px;align-items:center;flex-wrap:wrap}header a{color:white}main{max-width:1180px;margin:auto;padding:24px}section{background:white;border:1px solid #dfe5ed;border-radius:12px;padding:20px;margin:12px 0}label{display:block;margin:10px 0}input,select,button{padding:10px;border:1px solid #becbdd;border-radius:6px;font:inherit}button{background:#1465b8;color:white;border:0;cursor:pointer;margin:4px}button.secondary{background:#53647a}button:disabled{opacity:.5}#fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}#fields input,#fields select{width:100%}table{width:100%;border-collapse:collapse}td,th{text-align:right;padding:10px;border-bottom:1px solid #e6ebf0}#records{overflow:auto}#message{white-space:pre-wrap;color:#9e3b18}dialog{border:1px solid #b9c9dc;border-radius:12px}pre{white-space:pre-wrap;direction:ltr;text-align:left;overflow:auto;max-height:350px}.notice{color:#8f4e00;background:#fff2d6;padding:12px;border-radius:8px}
+:root{--bg:#edf3f9;--panel:#fff;--soft:#f5f8fd;--ink:#112d47;--muted:#75879a;--line:#dfe9f3;--accent:#05a5b0;--ok:#16a36d;--bad:#e43c52;--warn:#e9a72a;--shadow:0 7px 25px rgba(18,55,90,.055);font-family:"Vazirmatn","Segoe UI",Tahoma,Arial,sans-serif}
+html[data-theme=dark]{color-scheme:dark;--bg:#091923;--panel:#102633;--soft:#0d202b;--ink:#e7f2f7;--muted:#91a9b5;--line:#263f4c;--accent:#2cc5c7;--ok:#3bd18d;--bad:#ff6b78;--warn:#efb94d;--shadow:0 10px 30px rgba(0,0,0,.2)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.75 "Vazirmatn","Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}[hidden]{display:none!important}
+.ftth-side{position:fixed;inset:0 0 0 auto;width:220px;z-index:20;background:linear-gradient(170deg,#07364c,#082d43 55%,#052435);color:#e9f6fa;display:flex;flex-direction:column;box-shadow:-5px 0 25px #001b2a25;transition:width .22s ease,transform .22s ease}
+.ftth-brand{padding:24px 18px;border-bottom:1px solid #ffffff20}.ftth-brand strong{display:block;font-size:16px;letter-spacing:.04em}.ftth-brand small{display:block;color:#a3becb;font-size:10px}
+.ftth-nav-label{padding:22px 18px 7px;color:#83adbc;font-size:10px}
+.ftth-link{margin:4px 10px;padding:11px 13px;border-radius:9px;color:#e5f4f8;text-decoration:none;display:flex;align-items:center;gap:11px;min-height:44px}
+.ftth-link:hover{background:#ffffff12}.ftth-link.active{background:#0b5268;border-right:4px solid #15ded0;font-weight:700}
+.ftth-icon{width:25px;flex:none;text-align:center;font-size:19px}.ftth-side-foot{margin-top:auto;padding:18px;color:#b7d2dc;border-top:1px solid #ffffff20;font-size:11px}
+.ftth-top{margin-right:220px;min-height:74px;padding:12px 24px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px;box-shadow:0 1px 10px #0a3f5f08}
+.ftth-top-title strong{display:block;font-size:17px}.ftth-top-title small{display:block;color:var(--muted);font-size:11px}
+.ftth-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.ftth-top button,.ftth-actions button{border:1px solid var(--line);background:var(--soft);border-radius:9px;padding:7px 11px;min-height:34px}
+main{margin:0 220px 0 0;max-width:none;padding:22px 25px 55px}
+h1,h2{color:var(--ink)}h1{font-size:22px;margin:0 0 10px}h2{font-size:16px;margin:0 0 12px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:19px;margin:12px 0;box-shadow:var(--shadow);min-width:0}
+p{margin:8px 0}.notice{color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--warn) 30%,var(--line));padding:12px 14px;border-radius:10px}
+label{display:block;margin:10px 0;color:var(--muted);font-size:12px}
+input,select{padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--soft);min-height:38px}
+button{background:var(--accent);color:#06242c;border:0;border-radius:8px;padding:9px 13px;margin:4px;font-weight:650}
+button.secondary{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+#fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}#fields input,#fields select{width:100%}
+table{width:100%;border-collapse:collapse;min-width:580px}td,th{text-align:start;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:12px;background:var(--soft)}#records{overflow:auto;border:1px solid var(--line);border-radius:10px}
+#message{white-space:pre-wrap;color:var(--bad);min-height:1.5em}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);box-shadow:0 24px 70px #0005;max-width:calc(100vw - 24px)}
+dialog::backdrop{background:#06152199}
+pre{white-space:pre-wrap;direction:ltr;text-align:left;overflow:auto;max-height:350px;background:var(--soft);padding:12px;border-radius:9px;color:var(--ink)}
+#login{width:min(390px,calc(100vw - 24px));padding:22px}#login input{width:100%;margin:8px 0}#loginError{color:var(--bad);font-size:12px}
+#preview{width:min(760px,calc(100vw - 24px));padding:20px}#navOverlay{display:none}
+body.sidebar-collapsed .ftth-side{width:72px}body.sidebar-collapsed .ftth-top,body.sidebar-collapsed main{margin-right:72px}
+body.sidebar-collapsed .ftth-brand small,body.sidebar-collapsed .ftth-nav-label,body.sidebar-collapsed .ftth-side-foot,body.sidebar-collapsed .ftth-link span:last-child{display:none}
+body.sidebar-collapsed .ftth-link{justify-content:center;padding-inline:4px}
+html[dir=ltr] body{direction:ltr;text-align:left}html[dir=ltr] .ftth-side{inset:0 auto 0 0}
+html[dir=ltr] .ftth-link.active{border-right:0;border-left:4px solid #15ded0}
+html[dir=ltr] .ftth-top,html[dir=ltr] main{margin-right:0;margin-left:220px}
+html[dir=ltr] body.sidebar-collapsed .ftth-top,html[dir=ltr] body.sidebar-collapsed main{margin-left:72px}
+@media(max-width:760px){
+ .ftth-side{position:fixed;inset:0 0 0 auto;width:min(285px,86vw);height:100dvh;transform:translateX(110%);z-index:40}
+ body.nav-open .ftth-side{transform:translateX(0)}
+ #navOverlay{display:block;position:fixed;inset:0;background:#06152188;z-index:39;opacity:0;pointer-events:none;transition:opacity .2s}
+ body.nav-open #navOverlay{opacity:1;pointer-events:auto}
+ .ftth-top,main,body.sidebar-collapsed .ftth-top,body.sidebar-collapsed main{margin-right:0;margin-left:0}
+ .ftth-top{position:sticky;top:0;z-index:8;padding:10px 12px;flex-wrap:wrap}
+ main{padding:14px 12px 38px}.ftth-top-title strong{font-size:14px}.ftth-actions{gap:4px}
+}
+@media(max-width:760px) and (dir:ltr){.ftth-side{inset:0 auto 0 0;transform:translateX(-110%)}body.nav-open .ftth-side{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.ftth-side,.ftth-top,main,#navOverlay{transition:none!important}}
 </style>
-<header><strong>Admin98 · FTTH</strong><a href="/">داشبورد اپراتور</a><a href="/management">مدیریت OLT</a><button id="logout" class="secondary">خروج</button></header>
+<aside class="ftth-side"><div class="ftth-brand"><strong>HUAWEI MA5683T</strong><small>FTTH MANAGEMENT</small></div><div class="ftth-nav-label">مدیریت شبکه</div><a class="ftth-link" href="/"><span class="ftth-icon">⌂</span><span>پنل اپراتور</span></a><a class="ftth-link" href="/management"><span class="ftth-icon">▦</span><span>مدیریت OLT</span></a><a class="ftth-link active" href="/ftth"><span class="ftth-icon">⌘</span><span>مدیریت FTTH</span></a><div class="ftth-side-foot">طرح محلی و مدیریت مشترکان</div></aside><div id="navOverlay" aria-hidden="true"></div><header class="ftth-top"><button id="navToggle" type="button" aria-label="باز و بسته کردن منو">☰</button><div class="ftth-top-title"><strong>مدیریت طرح و مشترکان FTTH</strong><small>طرح محلی · بدون ارسال فرمان به OLT</small></div><div class="ftth-actions"><button id="directionToggle" type="button" title="RTL / LTR">⇄</button><button id="themeToggle" type="button" title="تغییر تم">☼</button><button id="logout" class="secondary" type="button">خروج</button></div></header>
 <main><h1>مدیریت طرح و مشترکان FTTH</h1><p class="notice">اطلاعات این بخش طرح محلی است؛ با تنظیمات زنده OLT همگام نشده و هیچ فرمانی به دستگاه ارسال نمی‌شود.</p>
 <section><label>دستگاه <select id="device"></select></label><span id="revision"></span><button id="reload">بارگذاری</button><p id="message" role="status"></p></section>
 <section><h2>VLAN / DBA / Line / Service / Traffic / Plan / ONT</h2><label>نوع رکورد <select id="kind"></select></label><form id="form"><div id="fields"></div><button>ثبت طرح محلی</button><button type="button" class="secondary" id="cancel">لغو ویرایش</button></form></section>
@@ -32,4 +80,22 @@ function show(data,fn){$('diff').textContent=JSON.stringify(data,null,2);action=
 $('rollback').onclick=async()=>{try{const url=dest(),target=Number($('history').value),revision=rev;const d=await api(url+'/revision/'+target);show(d.items,()=>api(url+'/rollback','POST',{target,revision,confirm:'ROLLBACK LOCAL ONLY'}))}catch(e){msg(e.message)}};
 $('restore').onchange=async()=>{try{const file=$('restore').files[0];if(!file||file.size>1500000)throw Error('فایل نامعتبر');const token=await file.text(),url=dest(),revision=rev;const d=await api(url+'/restore','POST',{token,revision});show(d.items,()=>api(url+'/restore','POST',{token,revision,confirm:'RESTORE LOCAL ONLY'}))}catch(e){msg(e.message)}finally{$('restore').value=''}};
 $('confirm').onclick=async()=>{try{await action();$('preview').close();await load();msg('بازیابی محلی انجام شد')}catch(e){msg(e.message)}};$('close').onclick=()=>$('preview').close();init();
+</script>
+<script>
+
+/* Local-only appearance preferences. Existing authentication/API flow is untouched. */
+(function(){
+ const root=document.documentElement;
+ const read=(key,fallback)=>{try{const v=localStorage.getItem(key);return v==null?fallback:JSON.parse(v)}catch(_){return fallback}};
+ const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch(_){}};
+ root.dataset.theme=read("olt.theme","light")==="dark"?"dark":"light";
+ const applyDir=()=>{root.dir=read("olt.direction","rtl")==="ltr"?"ltr":"rtl"};
+ applyDir();
+ $("themeToggle")?.addEventListener("click",()=>{const next=root.dataset.theme==="dark"?"light":"dark";root.dataset.theme=next;write("olt.theme",next)});
+ $("directionToggle")?.addEventListener("click",()=>{write("olt.direction",root.dir==="rtl"?"ltr":"rtl");applyDir()});
+ $("navToggle")?.addEventListener("click",()=>{if(matchMedia("(max-width:760px)").matches)document.body.classList.toggle("nav-open");else document.body.classList.toggle("sidebar-collapsed")});
+ $("navOverlay")?.addEventListener("click",()=>document.body.classList.remove("nav-open"));
+ document.querySelectorAll(".ftth-link").forEach(a=>a.addEventListener("click",()=>document.body.classList.remove("nav-open")));
+})();
+
 </script></html>
