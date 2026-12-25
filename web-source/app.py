@@ -180,23 +180,33 @@ class Conn:
         sent_user = sent_pw = False
         while time.monotonic() < end:
             buf += self._recv()
-            low = ANSI.sub("", buf).lower().rstrip()
-            if not sent_user and re.search(r"(user ?name|login)\s*:$", low):
-                self._send(self.user + "\n")
+            # Match the entire terminal line: "Last login:" can arrive in a
+            # separate packet before the timestamp and successful CLI prompt.
+            lines = ANSI.sub("", buf).replace("\x00", "").splitlines()
+            last = lines[-1].strip() if lines else ""
+            username = re.fullmatch(r"(?:>>\s*)?(?:user\s*name|login)\s*:", last, re.I)
+            password = re.fullmatch(r"(?:>>\s*)?(?:user\s+)?pass(?:word)?\s*:", last, re.I)
+            if sent_pw and PROMPT.fullmatch(last):
+                self.prompt = last
+                return
+            if re.search(r"upper limit|too many (?:login )?(?:attempts|users)|account (?:is )?locked", last, re.I):
+                raise OLTError("OLT محدودیت ورود یا تعداد نشست‌ها را گزارش کرد. پیش از تلاش مجدد وضعیت حساب و نشست‌ها را بررسی کنید.")
+            if username and not sent_user:
+                # Telnet NVT end-of-line is CR LF. Never retry credentials.
+                self._send(self.user + "\r\n")
                 sent_user, buf = True, ""
-            elif sent_user and not sent_pw and re.search(r"pass(word)?\s*:$", low):
-                self._send(self.password + "\n")
+            elif password and sent_user and not sent_pw:
+                self._send(self.password + "\r\n")
                 sent_pw, buf = True, ""
-            elif sent_pw:
-                last = clean(buf).split("\n")[-1].strip() if buf.strip() else ""
-                if PROMPT.match(last):
-                    self.prompt = last
-                    return
-                # شکست ورود فقط وقتی است که OLT دوباره نام کاربری بخواهد
-                # (بنر «User fail login information» بعد از ورود موفق هم نمایش داده می‌شود)
-                if re.search(r"(user ?name|login)\s*:$", low) or "upper limit" in low:
-                    raise OLTError("ورود ناموفق بود (نام کاربری/رمز رد شد یا محدودیت تعداد تلاش). پاسخ OLT: ")
-        raise OLTError("زمان ورود (login) به پایان رسید. آخرین خروجی: ")
+            elif sent_user and (username or (sent_pw and password)):
+                raise OLTError("OLT دوباره اطلاعات ورود خواست. نام کاربری، رمز و مجوز Telnet حساب را بررسی کنید.")
+            elif sent_pw and re.fullmatch(
+                r"(?:error:\s*)?(?:login (?:failed|incorrect)|authentication failed|"
+                r"(?:the )?user\s*name or password is (?:incorrect|invalid))[.!]?", last, re.I
+            ):
+                raise OLTError("OLT ورود را رد کرد. نام کاربری، رمز و مجوز Telnet حساب را بررسی کنید.")
+        stage = "اعلان فرمان" if sent_pw else ("درخواست رمز" if sent_user else "درخواست نام کاربری")
+        raise OLTError(f"زمان انتظار برای دریافت {stage} از OLT تمام شد.")
 
     def _wait_prompt(self, timeout):
         buf, end = "", time.monotonic() + timeout
