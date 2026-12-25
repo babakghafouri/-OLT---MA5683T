@@ -71,7 +71,11 @@ class Conn:
             import paramiko
 
             self.client = paramiko.SSHClient()
-            self.client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+            self.client.load_system_host_keys()
+            known_hosts = os.environ.get("OLT_KNOWN_HOSTS")
+            if known_hosts:
+                self.client.load_host_keys(known_hosts)
+            self.client.set_missing_host_key_policy(paramiko.RejectPolicy())
             self.client.connect(
                 self.host,
                 port=self.port,
@@ -288,9 +292,11 @@ def load_devices():
         return []
     try:
         data = json.loads(DEVICE_FILE.read_text("utf-8"))
-        return data if isinstance(data, list) else []
-    except (OSError, ValueError):
-        return []
+        if not isinstance(data, list):
+            raise ValueError("Invalid device catalog")
+        return data
+    except (OSError, ValueError) as exc:
+        raise OLTError("Device catalog cannot be read; refusing to overwrite") from exc
 
 
 def save_devices(items):
