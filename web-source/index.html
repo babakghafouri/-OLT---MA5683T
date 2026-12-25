@@ -245,7 +245,7 @@ main{max-width:none;margin-right:228px;padding:24px 26px 65px;margin-left:0}
 .dash-empty{border:1px dashed var(--line);padding:16px;border-radius:9px;background:var(--sunk);color:var(--mute);font-size:11px}.dash-raw-link{border:0;background:none;color:var(--accent);cursor:pointer;font-size:11px;font-weight:700;text-decoration:underline}
 @media(max-width:1470px){.dash-kpis{grid-template-columns:repeat(3,1fr)}.dash-metric-tiles{grid-template-columns:repeat(5,minmax(0,1fr))}.header-title strong{font-size:16px}}
 @media(max-width:1120px){.nav-side{width:194px}.bar,main{margin-right:194px}.dash-cols,.dash-bottom{grid-template-columns:1fr}.header-title{display:none}.dash-quick{grid-template-columns:repeat(4,1fr)}.dash-quick-title{grid-column:1/-1}}
-@media(max-width:730px){.nav-side{position:relative;width:auto;min-height:0}.nav-user,.nav-bottom{display:none}.nav-side .tabs{flex-direction:row;overflow:auto;padding:8px;gap:5px}.nav-side .tab{font-size:11px;white-space:nowrap;border:0!important;padding:6px 10px;min-height:36px}.nav-ico{font-size:16px;width:16px}.bar{margin-right:0;min-height:60px;padding:10px;position:relative}.brand{font-size:14px}.brand small,.brand-device{display:none}.connection-indicator{font-size:10px}.conn{max-width:130px;overflow:hidden}.header-tools{gap:4px}.bar .iconbtn{display:none}main{margin-right:0;padding:14px 10px}.dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dash-metric-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-quick{grid-template-columns:repeat(2,1fr)}.dash-quick-title{grid-column:1/-1}.dash-gauge .dial{width:64px;height:64px}.dash-kpi{min-height:78px;padding:9px}.dash-kpi .kico{width:36px;height:36px}.dash-kpi .kname{font-size:10px}.dash-kpi .knum{font-size:19px}.optic-tiles{grid-template-columns:1fr 1fr}.dash-toolbar{gap:5px}.dash-heading{gap:8px}.dash-heading h1{font-size:15px}.dash-notice{flex-wrap:wrap}}
+@media(max-width:730px){.nav-side{position:relative;width:auto;min-height:0}.nav-user,.nav-bottom{display:none}.nav-side .tabs{flex-direction:row;overflow:auto;padding:8px;gap:5px}.nav-side .tab{font-size:11px;white-space:nowrap;border:0!important;padding:6px 10px;min-height:36px}.nav-ico{font-size:16px;width:16px}.bar{margin-right:0;min-height:60px;padding:10px;position:relative}.brand{font-size:14px}.brand small,.brand-device{display:none}.connection-indicator{font-size:10px}.conn{max-width:130px;overflow:hidden}.header-tools{gap:4px}main{margin-right:0;padding:14px 10px}.dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dash-metric-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-quick{grid-template-columns:repeat(2,1fr)}.dash-quick-title{grid-column:1/-1}.dash-gauge .dial{width:64px;height:64px}.dash-kpi{min-height:78px;padding:9px}.dash-kpi .kico{width:36px;height:36px}.dash-kpi .kname{font-size:10px}.dash-kpi .knum{font-size:19px}.optic-tiles{grid-template-columns:1fr 1fr}.dash-toolbar{gap:5px}.dash-heading{gap:8px}.dash-heading h1{font-size:15px}.dash-notice{flex-wrap:wrap}}
 
 
 /* ---------- Live interface traffic monitor ---------- */
@@ -1036,26 +1036,15 @@ main{
 }
 
 </style>
+<link rel="stylesheet" href="/static/mikrodash/native.css">
+<link rel="stylesheet" href="/static/mikrodash/olt.css">
+<script defer src="/static/mikrodash/olt.js"></script>
 </head>
-<body>
+<body class="olt index">
 
-<aside class="nav-side" aria-label="منوی اپراتور">
-  <div class="nav-user"><span class="user-avatar">👤</span><div><strong>اپراتور شبکه</strong><small>MA5683T · Operator</small></div></div>
-  <nav class="tabs" id="tabs" role="tablist">
-    <button class="tab" role="tab" data-tab="dashboard" aria-selected="true"><span class="nav-ico">⌂</span> داشبورد</button>
-    <button class="tab" role="tab" data-tab="inventory" aria-selected="false"><span class="nav-ico">▤</span> وضعیت سیستم و Inventory</button>
-    <button class="tab" role="tab" data-tab="resource" aria-selected="false"><span class="nav-ico">◴</span> منابع و Uplink</button>
-    <button class="tab" role="tab" data-tab="traffic" aria-selected="false"><span class="nav-ico">⇅</span> ترافیک زنده Interface</button>
-    <button class="tab" role="tab" data-tab="ports" aria-selected="false"><span class="nav-ico">◉</span> پورت‌ها و ONT</button>
-    <button class="tab" role="tab" data-tab="alarms" aria-selected="false"><span class="nav-ico">♧</span> آلارم‌ها و گزارش</button>
-    <button class="tab" role="tab" data-tab="new" aria-selected="false"><span class="nav-ico">＋</span> ثبت ONT جدید <span class="count" id="afCount" hidden>0</span></button>
-    <a class="tab" href="/management">مدیریت OLT</a>
-    <a class="tab" href="/ftth">مدیریت FTTH</a>
-  </nav>
-  <div class="nav-bottom"><span class="tiny-led"></span> Huawei SmartAX MA5683T <small>OLT Operator Console</small></div>
-</aside>
-<header class="bar">
-  <div class="brand"><div class="brand-mark">H</div><div><strong>HUAWEI <span class="brand-device">MA5683T</span></strong><small>GPON Access Terminal</small></div></div>
+<!--OLT_NAV-->
+<header id="topbar" class="bar">
+  <div id="topbarLogo" dir="ltr">OLT<span> MA5683T</span></div>
   <div class="header-title"><strong>داشبورد اپراتور OLT - MA5683T</strong><small>پایش سلامت، منابع و ظرفیت شبکه فیبر نوری</small></div>
   <div class="header-tools">
     <span class="connection-indicator" id="connectionIndicator"><i class="led warn"></i><span id="connectionLabel">پیش‌نمایش آفلاین</span></span>
@@ -1069,7 +1058,7 @@ main{
   <section id="viewConnect" class="connect">
     <h1>اتصال به OLT</h1>
     <p class="muted">با Telnet یا SSH وصل شوید. نام کاربری و رمز فقط تا زمان قطع اتصال در حافظهٔ پنل می‌ماند.</p>
-    <form class="panel" id="connForm" autocomplete="off">
+    <form class="card panel" id="connForm" autocomplete="off">
       <div class="row">
         <label class="field" style="flex-basis:220px"><span>دستگاه‌های ذخیره‌شده</span><select id="deviceSelect"><option value="">اتصال جدید / ورود دستی</option></select></label>
         <label class="field" style="flex-basis:220px"><span>نام نمایشی OLT (برای ذخیره)</span><input id="deviceName" placeholder="مثلاً OLT مرکز"></label>
@@ -1151,7 +1140,7 @@ main{
         <div id="afList"></div>
       </div>
 
-      <form class="panel" id="newForm" autocomplete="off" novalidate>
+      <form class="card panel" id="newForm" autocomplete="off" novalidate>
         <h2>مشخصات ONT</h2>
         <div class="row">
           <label class="field" style="flex-basis:110px"><span>پورت (F/S/P)</span><input id="fsp" class="ltr mono" placeholder="0/0/2"></label>
@@ -1250,7 +1239,7 @@ const store = {
 
 /* ---------- تم ---------- */
 function applyTheme(t) { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
-applyTheme(store.get("olt.theme", "light"));
+applyTheme(store.get("olt.theme", "dark"));
 $("#theme").onclick = () => {
   const dark = document.documentElement.dataset.theme === "dark" ||
     (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme:dark)").matches);
@@ -1271,13 +1260,20 @@ function setTab(name) {
   if (name==="dashboard") {
     if(S.connected) refreshOperator(name); else renderModernDashboard();
   } else if (["inventory","resource","alarms"].includes(name)) refreshOperator(name);
+  if (name === "new") loadAutofind();
   if (name === "ports") renderRack();
 }
-document.querySelectorAll(".tab[data-tab]").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+document.querySelectorAll(".tab[data-tab]").forEach(b => b.onclick = event => { event.preventDefault(); setTab(b.dataset.tab); });
 $("#connectNav").onclick=()=>setTab(S.connected?"dashboard":"connect");
 function setConnected(st) {
   if (S.deviceId !== st.device_id || !st.connected) {
     for (const k of Object.keys(operatorCache)) delete operatorCache[k];
+    ++autofindGeneration;
+    $("#afList").replaceChildren();
+    $("#afCount").hidden = true;
+    $("#refresh").disabled = false;
+    S.selected = null;
+    $("#sn").value = $("#fsp").value = $("#ontid").value = "";
     scanPortData=null;
     for (const k of Object.keys(trafficLatest)) delete trafficLatest[k];
     for (const k of Object.keys(trafficHistory)) delete trafficHistory[k];
@@ -1350,10 +1346,13 @@ $("#connForm").onsubmit = async e => {
 $("#disc").onclick = async () => { await api("/api/disconnect", {}); S.selected = null; setConnected({connected: false}); };
 
 /* ---------- ONTهای جدید ---------- */
+let autofindGeneration = 0;
 async function loadAutofind() {
+  const generation = ++autofindGeneration;
   const box = $("#afList"); $("#refresh").disabled = true;
   try {
     const r = await api("/api/autofind");
+    if (generation !== autofindGeneration) return;
     box.textContent = "";
     $("#afCount").textContent = r.items.length; $("#afCount").hidden = r.items.length === 0;
     if (!r.items.length) {
@@ -1367,21 +1366,30 @@ async function loadAutofind() {
         h("div", {class: "mono ltr", text: it.sn}),
         h("div", {class: "small muted"}, "پورت ", h("span", {class: "mono", text: it.fsp}), it.time ? ` — ${it.time.replace(/\+.*/, "")}` : "")),
       h("button", {class: "btn primary small", type: "button", onclick: () => selectOnt(it), text: "ثبت"}))));
-  } catch (e) { toast(e.message, true); }
-  $("#refresh").disabled = false;
+  } catch (e) {
+    if (generation !== autofindGeneration) return;
+    $("#afCount").hidden = true;
+    box.replaceChildren(h("div", {class:"empty", role:"alert", text:e.message}));
+  } finally {
+    if (generation === autofindGeneration) $("#refresh").disabled = false;
+  }
 }
 $("#refresh").onclick = loadAutofind;
 
 async function selectOnt(it) {
   S.selected = it.sn; $("#fsp").value = it.fsp; $("#sn").value = it.sn; $("#desc").value = "";
-  validate(); await suggestId(); loadAutofind(); $("#desc").focus();
+  $("#ontid").value = "";
+  document.querySelectorAll("#afList .af").forEach(row =>
+    row.setAttribute("aria-current", row.querySelector(".ltr").textContent === it.sn));
+  validate(); await suggestId(); $("#desc").focus();
 }
 async function suggestId() {
   const fsp = $("#fsp").value.trim();
   if (!/^\d+\/\d+\/\d+$/.test(fsp)) { $("#freeHint").textContent = ""; return; }
   try {
     const r = await api("/api/port?fsp=" + encodeURIComponent(fsp));
-    if (r.next_free != null) $("#ontid").value = r.next_free;
+    if (fsp !== $("#fsp").value.trim()) return;
+    $("#ontid").value = r.next_free ?? "";
     $("#freeHint").textContent = r.next_free == null ? "ظرفیت این پورت پر است." :
       `${r.onts.length} ONT از ${128} روی این پورت ثبت شده؛ اولین ID آزاد ${r.next_free} است.`;
   } catch (e) { $("#freeHint").textContent = "خواندن ID آزاد ممکن نشد: " + e.message; }
@@ -1904,10 +1912,10 @@ const viewDash=()=>$("#opsDashboard");
 const ent=(parent,node)=>{parent.append(node);return node;};
 const txt=(x,fallback="—")=>x==null||x===""?fallback:String(x);
 function titleRow(title,symbol,right) {
-  return h("div",{class:"dash-section-head"},h("h2",{class:"dash-section-title"},h("span",{text:symbol}),title),
+  return h("div",{class:"card-header dash-section-head"},h("h2",{class:"dash-section-title"},h("span",{text:symbol}),title),
     typeof right==="string"?h("span",{class:"meta",text:right}):right);
 }
-function sec(title,symbol,other){const x=h("section",{class:"dash-section"});x.append(titleRow(title,symbol,other));return x;}
+function sec(title,symbol,other){const x=h("section",{class:"card dash-section"});x.append(titleRow(title,symbol,other));return x;}
 function metricCard(label,val,icon,kind,detail) {
  return h("article",{class:"dash-kpi "+(kind||"")},
   h("span",{class:"kico",text:icon}),h("div",{class:"ktxt"},h("span",{class:"kname",text:label}),
@@ -2115,7 +2123,7 @@ function renderModernDashboard(){
  const overview=sec("نمای کلی","▤","خلاصه وضعیت OLT و مشترکین");
  overview.classList.add("ap-overview-section");
  const overviewGrid=h("div",{class:"ap-overview-grid"});
- const overviewCard=(label,value,foot,tone)=>h("article",{class:"ap-overview-card "+(tone||"")},
+ const overviewCard=(label,value,foot,tone)=>h("article",{class:"card ap-overview-card "+(tone||"")},
   h("span",{class:"label",text:label}),
   h("strong",{text:txt(value)}),
   h("small",{class:"foot",text:foot||""}));
@@ -2295,7 +2303,7 @@ function renderTrafficChart(){
  const svg=svgEl("svg",{viewBox:`0 0 ${W} ${H}`,class:"traffic-chart",role:"img","aria-label":"نمودار نرخ ترافیک Upstream و Downstream"});
  for(let i=0;i<=4;i++){const y=T+plotH*i/4;svg.append(svgEl("line",{x1:L,y1:y,x2:W-R,y2:y,stroke:"var(--line)","stroke-width":1}));const t=svgEl("text",{x:L-10,y:y+4,"text-anchor":"end",fill:"var(--mute)","font-size":11});t.textContent=rateLabel(ceiling*(1-i/4));svg.append(t);}
  const draw=(key,color)=>{const vals=valid.map((p,i)=>{const x=L+(valid.length<=1?plotW:plotW*i/(valid.length-1));const y=T+plotH-(Math.max(0,p[key]||0)/ceiling)*plotH;return `${x},${y}`;});svg.append(svgEl("polyline",{points:vals.join(" "),fill:"none",stroke:color,"stroke-width":3,"stroke-linecap":"round","stroke-linejoin":"round"}));};
- draw("up","#0b9fbd");draw("down","#8b65d6");
+ draw("up","var(--accent-tx)");draw("down","var(--accent-rx)");
  const x1=svgEl("text",{x:L,y:H-9,fill:"var(--mute)","font-size":11});x1.textContent=valid[0].time;svg.append(x1);
  const x2=svgEl("text",{x:W-R,y:H-9,"text-anchor":"end",fill:"var(--mute)","font-size":11});x2.textContent=valid[valid.length-1].time;svg.append(x2);
  target.append(svg);$("#trafficChartFoot").textContent=`${valid.length} نمونه · محور بر اساس Kbit/s است؛ مقادیر بزرگ در برچسب‌ها به Mbps تبدیل می‌شوند · سقف محور: ${ceiling.toLocaleString("en-US")} Kbit/s`;
@@ -2350,6 +2358,8 @@ async function boot() {
       h("span", {}, s.name, h("small", {text: `gem ${s.gemport}`})))));
     validate();
     if (st.connected) loadAutofind();
+    const target = location.hash.slice(1);
+    if (target && Array.from(document.querySelectorAll("#tabs [data-tab]")).some(el => el.dataset.tab === target)) setTab(target);
   } catch (e) { console.error(e); }
 }
 setConnected({connected:false});

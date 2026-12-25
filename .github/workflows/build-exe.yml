@@ -3,7 +3,7 @@ name: Build Windows EXE
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feature/olt-mikrodash-native-ui]
     paths:
       - "OLT-MA5683T-EMU-Fan-Fixed.zip"
       - "traffic-live.patch.gz.b64"

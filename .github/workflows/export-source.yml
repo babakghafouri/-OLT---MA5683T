@@ -2,7 +2,7 @@ name: Export packaged application source
 
 on:
   push:
-    branches: [web-multi-olt]
+    branches: [web-multi-olt, feature/olt-mikrodash-native-ui]
     paths:
       - ".github/workflows/export-source.yml"
 
@@ -13,10 +13,11 @@ jobs:
   export:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout development branch
+      - name: Checkout triggering branch
         uses: actions/checkout@v4
         with:
-          ref: web-multi-olt
+          ref: ${{ github.ref == 'refs/heads/web-multi-olt' && github.ref_name || github.sha }}
+          persist-credentials: ${{ github.ref == 'refs/heads/web-multi-olt' }}
 
       - name: Extract packaged source and apply live traffic patch
         shell: bash
@@ -44,6 +45,7 @@ jobs:
           find web-source -maxdepth 1 -type f -printf '%f %s bytes\\n' | sort
 
       - name: Commit extracted source for review
+        if: github.ref == 'refs/heads/web-multi-olt'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

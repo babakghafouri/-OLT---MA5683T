@@ -27,19 +27,16 @@ dialog{border:1px solid var(--line);border-radius:15px;padding:0;background:var(
 @media(max-width:1050px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.devices{grid-template-columns:1fr}.grid-bottom{grid-template-columns:1fr}}
 @media(max-width:720px){.side{position:relative;width:auto;inset:auto;min-height:0}.brand{padding:12px 16px}.side-label,.side-foot{display:none}.side-link{display:inline-flex;margin:7px 5px;padding:6px 10px;font-size:11px}.top,main{margin-right:0}.top{padding:10px 13px;min-height:60px}.top-title strong{font-size:14px}main{padding:15px 10px 40px}.hero h1{font-size:17px}.kpis{gap:8px}.kpi{padding:11px}.kpi strong{font-size:22px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.device-actions .btn{flex:1}}
 </style>
+<link rel="stylesheet" href="/static/mikrodash/native.css">
+<link rel="stylesheet" href="/static/mikrodash/olt.css">
+<script defer src="/static/mikrodash/olt.js"></script>
 </head>
-<body>
-<aside class="side">
-  <div class="brand"><strong>OLT MANAGEMENT</strong><small>Huawei SmartAX · Admin Console</small></div>
-  <div class="side-label">مدیریت شبکه</div>
-  <a class="side-link" href="/ftth">مدیریت FTTH</a><a class="side-link active" href="/management">▦ داشبورد مدیریتی</a>
-  <a class="side-link" href="/">⌂ پنل اپراتور</a>
-  <div class="side-foot">مدیریت متمرکز تجهیزات OLT<br><span style="color:#83adbc">نسخه اولیه · فقط اطلاعات ثبت‌شده و نشست‌های واقعی</span></div>
-</aside>
-<header class="top">
+<body class="olt management">
+<!--OLT_NAV-->
+<header id="topbar" class="top">
   <div class="top-title"><strong>مرکز مدیریت شبکه فیبر نوری</strong><small>مدیریت تجهیزات، نشست‌های ارتباطی و دسترسی اپراتوری</small></div>
   <div class="top-actions"><span class="pill"><i class="dot ok"></i><span id="refreshState">آماده</span></span><button class="btn small" id="refreshBtn" type="button">⟳ بازخوانی</button><a class="btn small" href="/">ورود به پنل اپراتور</a></div>
-</header>
+<button id="theme" type="button" aria-label="تغییر تم">☼</button></header>
 <main>
   <section class="hero">
     <div><h1>داشبورد مدیریتی</h1><p>نمای کلی OLTهای تعریف‌شده و وضعیت نشست‌های فعال در سرور</p></div>
@@ -52,17 +49,17 @@ dialog{border:1px solid var(--line);border-radius:15px;padding:0;background:var(
     <article class="kpi"><small>بدون نشست فعال</small><strong>—</strong><span>نیازمند اتصال اپراتور</span></article>
     <article class="kpi"><small>OLT انتخاب‌شده</small><strong>—</strong><span>نشست فعال در این مرورگر</span></article>
   </section>
-  <section class="panel">
-    <div class="panel-head"><div><h2>مدیریت تجهیزات OLT</h2><p>وضعیت اتصال، مشخصات دسترسی و عملیات مدیریتی هر دستگاه</p></div><span class="pill" id="deviceCount">۰ دستگاه</span></div>
+  <section class="card panel">
+    <div class="card-header panel-head"><div><h2>مدیریت تجهیزات OLT</h2><p>وضعیت اتصال، مشخصات دسترسی و عملیات مدیریتی هر دستگاه</p></div><span class="pill" id="deviceCount">۰ دستگاه</span></div>
     <div class="devices" id="devices"><div class="empty"><strong>در حال دریافت فهرست دستگاه‌ها…</strong>لطفاً چند لحظه صبر کنید.</div></div>
   </section>
   <div class="grid-bottom">
-    <section class="panel">
-      <div class="panel-head"><div><h2>وضعیت نشست‌ها</h2><p>این وضعیت به معنی وجود نشست CLI در سرور است، نه تأیید سلامت تمام پورت‌های GPON.</p></div></div>
+    <section class="card panel">
+      <div class="card-header panel-head"><div><h2>وضعیت نشست‌ها</h2><p>این وضعیت به معنی وجود نشست CLI در سرور است، نه تأیید سلامت تمام پورت‌های GPON.</p></div></div>
       <div class="info-list" id="sessionInfo"><div class="info-row">در انتظار دریافت اطلاعات…</div></div>
     </section>
-    <section class="panel">
-      <div class="panel-head"><div><h2>مرزهای این نسخه</h2><p>اطلاعات حدسی یا ساختگی نمایش داده نمی‌شود.</p></div></div>
+    <section class="card panel">
+      <div class="card-header panel-head"><div><h2>مرزهای این نسخه</h2><p>اطلاعات حدسی یا ساختگی نمایش داده نمی‌شود.</p></div></div>
       <div class="info-list">
         <div class="info-row"><b>اطلاعات دستگاه</b><span>از فهرست OLTهای ذخیره‌شده و نشست‌های واقعی سرور خوانده می‌شود.</span></div>
         <div class="info-row"><b>مانیتورینگ سخت‌افزار</b><span>در پنل اپراتور هر OLT و با قرائت مستقیم CLI انجام می‌شود.</span></div>

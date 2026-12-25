@@ -2,7 +2,7 @@ name: Validate web application
 
 on:
   push:
-    branches: [web-multi-olt, feature/ma5683t-ftth-management]
+    branches: [web-multi-olt, feature/ma5683t-ftth-management, feature/olt-mikrodash-native-ui]
     paths:
       - "web-source/**"
       - "deploy/**"
@@ -43,3 +43,9 @@ jobs:
           node --check /tmp/index.html.js
           node --check /tmp/management.html.js
           node --check /tmp/ftth.html.js
+          node --check web-source/static/mikrodash/olt.js
+      - name: Verify Autofind in Chromium with an isolated fake device
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python web-source/browser_autofind.py

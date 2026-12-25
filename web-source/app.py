@@ -399,6 +399,8 @@ def guard():
     if production() and request.method not in ("GET", "HEAD", "OPTIONS"):
         if request.headers.get("Origin") != os.environ["OLT_PUBLIC_ORIGIN"] or not request.is_json:
             return jsonify(error="Invalid request origin or content type"), 403
+    if request.endpoint == "static" and request.path.startswith("/static/mikrodash/"):
+        return None
     if not UI_PASSWORD:
         return None
     if request.path in ("/", "/management", "/ftth", "/healthz", "/api/login"):
@@ -411,13 +413,14 @@ def guard():
 # ---------- پارس خروجی‌ها ----------
 def parse_autofind(text: str):
     items = []
-    for blk in re.split(r"-{20,}", text):
-        fsp = re.search(r"F/S/P\s*:\s*(\d+)/(\d+)/(\d+)", blk)
-        sn = re.search(r"Ont SN\s*:\s*([0-9A-Fa-f]{16})", blk)
+    # Firmware may pad slot/port numbers and omit dashed record separators.
+    for blk in re.split(r"(?im)(?=^[ \t]*F/S/P[ \t]*:)", text):
+        fsp = re.match(r"[ \t]*F/S/P\s*:\s*(\d+)\s*/\s*(\d+)\s*/\s*(\d+)", blk, re.I)
+        sn = re.search(r"(?im)^[ \t]*Ont SN[ \t]*:[ \t]*([0-9a-f]{16})\b", blk)
         if not (fsp and sn):
             continue
-        model = re.search(r"Ont EquipmentID\s*:\s*(\S+)", blk)
-        when = re.search(r"Ont autofind time\s*:\s*(.+)", blk)
+        model = re.search(r"(?im)^[ \t]*Ont Equipment\s*ID[ \t]*:[ \t]*(\S+)", blk)
+        when = re.search(r"(?im)^[ \t]*Ont autofind time[ \t]*:[ \t]*(.*)", blk)
         items.append(
             {
                 "fsp": "/".join(fsp.groups()),
@@ -539,15 +542,22 @@ def do_verify(f, s, p, ont_id):
 
 
 # ---------- API ----------
+def render_console(page):
+    nav = (BASE / "static/mikrodash/nav.html").read_text("utf-8")
+    if page == "index":
+        nav = nav.replace('data-tab="management"', '').replace('data-tab="ftth"', '')
+    return (BASE / page).with_suffix(".html").read_text("utf-8").replace("<!--OLT_NAV-->", nav)
+
+
 @app.get("/")
 def index():
-    return (BASE / "index.html").read_text("utf-8")
+    return render_console("index")
 
 
 @app.get("/management")
 def management_dashboard():
     """Serve the isolated management console; protected APIs still require login."""
-    return (BASE / "management.html").read_text("utf-8")
+    return render_console("management")
 
 
 @app.post("/api/login")
@@ -777,9 +787,14 @@ def api_disconnect():
 @need_conn
 def api_autofind():
     out = CONN.run("display ont autofind all", timeout=60)
+    if re.search(r"(?im)^\s*(?:Failure:\s*)?(?:there (?:is|are) )?no (?:auto[- ]?find |new )?onts?\b", out) and not re.search(r"F/S/P", out, re.I):
+        return jsonify(items=[], raw=out)
     if OVERVIEW_ERROR.search(out) or not out.strip():
         raise OLTError("Autofind query failed or returned no usable output")
-    return jsonify(items=parse_autofind(out), raw=out)
+    items = parse_autofind(out)
+    if len(items) != len(re.findall(r"(?im)^[ \t]*F/S/P[ \t]*:", out)):
+        raise OLTError("Incomplete Autofind record")
+    return jsonify(items=items, raw=out)
 
 
 @app.get("/api/port")
@@ -1136,7 +1151,7 @@ app.register_blueprint(ftth_blueprint)
 
 @app.get("/ftth")
 def ftth_page():
-    return (BASE / "ftth.html").read_text("utf-8")
+    return render_console("ftth")
 
 if __name__ == "__main__":
     if production():

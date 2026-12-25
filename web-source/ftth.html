@@ -3,12 +3,17 @@
 <style>
 *{box-sizing:border-box}body{font:15px Tahoma,Arial,sans-serif;background:#f2f5fa;color:#17233b;margin:0}header{background:#152c4b;color:white;padding:18px 5%;display:flex;gap:24px;align-items:center;flex-wrap:wrap}header a{color:white}main{max-width:1180px;margin:auto;padding:24px}section{background:white;border:1px solid #dfe5ed;border-radius:12px;padding:20px;margin:12px 0}label{display:block;margin:10px 0}input,select,button{padding:10px;border:1px solid #becbdd;border-radius:6px;font:inherit}button{background:#1465b8;color:white;border:0;cursor:pointer;margin:4px}button.secondary{background:#53647a}button:disabled{opacity:.5}#fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}#fields input,#fields select{width:100%}table{width:100%;border-collapse:collapse}td,th{text-align:right;padding:10px;border-bottom:1px solid #e6ebf0}#records{overflow:auto}#message{white-space:pre-wrap;color:#9e3b18}dialog{border:1px solid #b9c9dc;border-radius:12px}pre{white-space:pre-wrap;direction:ltr;text-align:left;overflow:auto;max-height:350px}.notice{color:#8f4e00;background:#fff2d6;padding:12px;border-radius:8px}
 </style>
-<header><strong>Admin98 · FTTH</strong><a href="/">داشبورد اپراتور</a><a href="/management">مدیریت OLT</a><button id="logout" class="secondary">خروج</button></header>
+<link rel="stylesheet" href="/static/mikrodash/native.css">
+<link rel="stylesheet" href="/static/mikrodash/olt.css">
+<script defer src="/static/mikrodash/olt.js"></script>
+<body class="olt ftth">
+<!--OLT_NAV-->
+<header id="topbar"><strong>Admin98 · FTTH</strong><button id="logout" class="secondary">خروج</button><button id="theme" type="button" aria-label="تغییر تم">☼</button></header>
 <main><h1>مدیریت طرح و مشترکان FTTH</h1><p class="notice">اطلاعات این بخش طرح محلی است؛ با تنظیمات زنده OLT همگام نشده و هیچ فرمانی به دستگاه ارسال نمی‌شود.</p>
-<section><label>دستگاه <select id="device"></select></label><span id="revision"></span><button id="reload">بارگذاری</button><p id="message" role="status"></p></section>
-<section><h2>VLAN / DBA / Line / Service / Traffic / Plan / ONT</h2><label>نوع رکورد <select id="kind"></select></label><form id="form"><div id="fields"></div><button>ثبت طرح محلی</button><button type="button" class="secondary" id="cancel">لغو ویرایش</button></form></section>
-<section><h2>رکوردها</h2><div id="records"><table><thead><tr><th>نوع</th><th>شناسه</th><th>نام</th><th>عملیات</th></tr></thead><tbody id="rows"></tbody></table></div></section>
-<section><h2>پشتیبان و تاریخچه محلی</h2><button id="report">گزارش CSV</button><button id="backup">Backup رمزنگاری‌شده</button><label>Restore از فایل <input id="restore" type="file" accept=".enc"></label><label>نسخه قبلی <select id="history"></select></label><button id="rollback">پیش‌نمایش Rollback</button></section>
+<section class="card"><label>دستگاه <select id="device"></select></label><span id="revision"></span><button id="reload">بارگذاری</button><p id="message" role="status"></p></section>
+<section class="card"><h2>VLAN / DBA / Line / Service / Traffic / Plan / ONT</h2><label>نوع رکورد <select id="kind"></select></label><form id="form"><div id="fields"></div><button>ثبت طرح محلی</button><button type="button" class="secondary" id="cancel">لغو ویرایش</button></form></section>
+<section class="card"><h2>رکوردها</h2><div id="records"><table><thead><tr><th>نوع</th><th>شناسه</th><th>نام</th><th>عملیات</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section class="card"><h2>پشتیبان و تاریخچه محلی</h2><button id="report">گزارش CSV</button><button id="backup">Backup رمزنگاری‌شده</button><label>Restore از فایل <input id="restore" type="file" accept=".enc"></label><label>نسخه قبلی <select id="history"></select></label><button id="rollback">پیش‌نمایش Rollback</button></section>
 <dialog id="preview"><h2>پیش‌نمایش بازیابی محلی</h2><pre id="diff"></pre><button id="confirm">تأیید بازگردانی محلی</button><button id="close" class="secondary">لغو</button></dialog>
 <dialog id="login"><form id="loginForm"><h2>ورود مدیر</h2><input id="password" type="password" required autocomplete="current-password"><button>ورود</button><p id="loginError"></p></form></dialog>
 </main><script>
