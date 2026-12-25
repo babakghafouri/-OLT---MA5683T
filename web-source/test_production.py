@@ -52,3 +52,32 @@ assert c.get('/api/devices', base_url=url).status_code == 200
             env["OLT_ENABLE_UNSAFE_LEGACY_APPLY"]="1"
             result=subprocess.run([sys.executable,"-c","import wsgi"],cwd=Path(__file__).parent,env=env,capture_output=True)
             self.assertNotEqual(result.returncode,0)
+
+
+    def test_huawei_readonly_default_prompt(self):
+        from unittest.mock import Mock
+        for command, prompt in (
+            ("display version", "{ <cr>|backplane<K>|frameid/slotid<S><Length 1-15> }:"),
+            ("display emu", "{ <cr>|baudrate<K>|emuid<U><0,127> }:"),
+        ):
+            with self.subTest(command=command), patch.dict(os.environ, {"OLT_PRODUCTION": "1"}):
+                conn = app.Conn("192.0.2.1", 2323, "telnet", "test", "test")
+                conn.sock = Mock()
+                conn._send = Mock()
+                conn._recv = Mock(side_effect=[prompt[:12], prompt[12:], "\n  Result: OK\nVilla_Sabz-OLT(config)#", ""])
+                self.assertIn("Result: OK", conn.run(command))
+                self.assertEqual([c.args[0] for c in conn._send.call_args_list], [command + "\n", "\n"])
+                self.assertIsNotNone(conn.sock)
+
+    def test_unexpected_interactive_prompt_still_blocked(self):
+        from unittest.mock import Mock
+        for command, prompt in (("display version", "{ yes|no }:"), ("config", "{ <cr> }:")):
+            with self.subTest(command=command), patch.dict(os.environ, {"OLT_PRODUCTION": "1"}):
+                conn = app.Conn("192.0.2.1", 2323, "telnet", "test", "test")
+                conn.sock = Mock()
+                conn._send = Mock()
+                conn._recv = Mock(return_value=prompt)
+                with self.assertRaises(app.OLTError):
+                    conn.run(command)
+                conn._send.assert_called_once_with(command + "\n")
+                self.assertIsNone(conn.sock)

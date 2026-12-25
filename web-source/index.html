@@ -1035,6 +1035,195 @@ main{
   .nav-side .tab{direction:rtl;text-align:right}
 }
 
+
+:root{--sidebar-w:220px;--surface-shadow:0 10px 28px rgba(4,20,34,.08)}
+.nav-side{width:var(--sidebar-w);transition:width .22s ease,transform .22s ease}.bar,main{transition:margin .22s ease}
+.nav-side .tab{gap:12px}.nav-side .nav-label{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.sidebar-collapsed .nav-side{width:72px}body.sidebar-collapsed .bar,body.sidebar-collapsed main{margin-right:72px!important}
+body.sidebar-collapsed .nav-user{justify-content:center;padding-inline:8px}body.sidebar-collapsed .nav-user>div,body.sidebar-collapsed .nav-bottom small,body.sidebar-collapsed .nav-label{display:none}
+body.sidebar-collapsed .nav-side .tabs{padding-inline:7px}body.sidebar-collapsed .nav-side .tab{justify-content:center;padding-inline:5px;border-right-width:3px!important}
+#navOverlay{display:none}.nav-toggle{font-size:17px}
+#dashboardEditActions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#dashboardEditActions[hidden]{display:none}
+#dashboardAddMenu{position:absolute;z-index:30;top:calc(100% + 8px);inset-inline-end:130px;min-width:210px;max-width:min(280px,90vw);padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--surface-shadow)}
+#dashboardAddMenu[hidden]{display:none}#dashboardAddMenu strong{display:block;font-size:12px;margin:2px 6px 8px}
+.md-add-option{display:block;width:100%;text-align:start;border:0;background:transparent;padding:8px 10px;border-radius:8px;cursor:pointer}.md-add-option:hover{background:var(--sunk)}
+#opsDashboard{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));grid-auto-flow:row dense;gap:14px;align-items:start;grid-auto-rows:minmax(12px,auto)}
+.md-widget{grid-column:span 24;min-width:0;position:relative;border:1px solid transparent;border-radius:15px;transition:border-color .15s,box-shadow .15s;min-height:0}.md-widget[hidden]{display:none!important}.md-widget[data-span="6"]{grid-column:span 6}.md-widget[data-span="12"]{grid-column:span 12}.md-widget[data-span="18"]{grid-column:span 18}.md-widget[data-span="24"]{grid-column:span 24}
+.md-widget-body,.md-widget-body>*{min-width:0}.md-widget-head{display:none;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;background:var(--sunk);border:1px solid var(--line);border-radius:11px 11px 0 0;color:var(--mute);font-size:11px}
+.md-widget-tools{display:flex;align-items:center;gap:5px}.md-widget-tools button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:7px;min-width:28px;height:27px;cursor:pointer}.md-widget-tools .md-widget-drag{cursor:grab;touch-action:none}.md-widget-tools .md-widget-action[data-action="resize"]{cursor:ew-resize;touch-action:none}.md-widget-tools .remove{color:var(--bad)}
+.md-layout-editing .md-widget{position:relative;box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 12%,transparent)}
+.md-layout-editing .md-widget[hidden]{display:none!important}
+.md-layout-editing .md-widget-drag:focus-visible,.md-layout-editing .md-widget-action:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:900px){#opsDashboard{gap:10px}.md-widget[data-span="6"],.md-widget[data-span="12"],.md-widget[data-span="18"]{grid-column:span 24}}
+@media(max-width:560px){.md-widget-head{gap:6px;padding:6px 8px}.md-widget-tools{gap:4px}.md-widget-tools button{min-width:34px;height:32px}.md-widget{grid-column:span 24!important}}
+.md-layout-editing .md-widget{border:1px dashed var(--accent);padding:5px;background:color-mix(in srgb,var(--accent) 3%,transparent)}.md-layout-editing .md-widget-head{display:flex}
+.dash-slots-live{display:flex;flex-wrap:wrap;gap:9px;direction:ltr}.dash-slots-live .dash-slot{min-width:100px;max-width:170px;flex:1 1 105px}.dash-slot.problem{border-color:var(--bad)}
+.dash-gauge .dial.unknown{background:conic-gradient(var(--line) 0 100%);box-shadow:none}.dash-gauge .dial.unknown span{color:var(--mute)}
+html[data-theme=dark] .md-widget-head{background:#102431}
+html[dir=ltr] body{direction:ltr;text-align:left}html[dir=ltr] .nav-side{right:auto!important;left:0!important}
+html[dir=ltr] .nav-side .tab{text-align:left;direction:ltr;border-right:0!important;border-left:3px solid transparent!important}
+html[dir=ltr] .nav-side .tab[aria-selected=true]{border-left-color:#15ded0!important}
+html[dir=ltr] .bar,html[dir=ltr] main{margin-right:0!important;margin-left:220px!important}
+html[dir=ltr] body.sidebar-collapsed .bar,html[dir=ltr] body.sidebar-collapsed main{margin-left:72px!important}
+@media(max-width:730px){
+ .nav-side{position:fixed!important;top:0!important;bottom:0!important;right:0!important;left:auto!important;width:min(285px,86vw)!important;height:100dvh;z-index:40;transform:translateX(110%);transition:transform .22s ease;box-shadow:-12px 0 40px #00131f55}
+ body.nav-open .nav-side{transform:translateX(0)}#navOverlay{display:block;position:fixed;inset:0;background:#06152188;z-index:39;opacity:0;pointer-events:none;transition:opacity .2s}
+ body.nav-open #navOverlay{opacity:1;pointer-events:auto}.nav-side .nav-user{display:flex}
+ .nav-side .tabs{flex-direction:column!important;overflow-y:auto;overflow-x:hidden!important;max-width:none!important;padding:14px 10px!important}
+ .nav-side .tab{min-width:0!important;min-height:44px!important;justify-content:flex-start!important}.nav-side .nav-label{display:inline!important}.nav-bottom{display:block}
+ .bar,main,body.sidebar-collapsed .bar,body.sidebar-collapsed main{margin-right:0!important;margin-left:0!important}.bar{position:sticky;top:0;z-index:8}
+ #opsDashboard{grid-template-columns:repeat(24,minmax(0,1fr))}.md-widget[data-span="6"],.md-widget[data-span="12"],.md-widget[data-span="18"]{grid-column:span 24}#dashboardEditActions{gap:4px}
+}
+body:not(.sidebar-collapsed) .bar,body:not(.sidebar-collapsed) main{margin-right:220px!important}
+html[dir=ltr] body:not(.sidebar-collapsed) .bar,html[dir=ltr] body:not(.sidebar-collapsed) main{margin-right:0!important;margin-left:220px!important}
+@media(max-width:730px){
+ body:not(.sidebar-collapsed) .bar,body:not(.sidebar-collapsed) main{margin-right:0!important;margin-left:0!important}
+ html[dir=ltr] .nav-side{right:auto!important;left:0!important;transform:translateX(-110%)}
+ html[dir=ltr] body.nav-open .nav-side{transform:translateX(0)}
+}
+@media(prefers-reduced-motion:reduce){.nav-side,.bar,main,#navOverlay{transition:none!important}}
+
+
+.board-port-status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px;margin:10px 0}
+.board-port-status{min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel)}
+.board-port-status.ok{border-inline-start:3px solid var(--ok)}.board-port-status.bad{border-inline-start:3px solid var(--bad)}
+.board-port-status-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.board-port-status pre{max-height:135px;margin:0;white-space:pre-wrap;overflow:auto}
+
+
+/* ===== MikroDash-inspired operator workspace refinement (V3) ===== */
+:root{
+ --bg:#f3f6fb;--panel:#fff;--sunk:#f7f9fc;--ink:#172b43;--mute:#718198;
+ --line:#e4eaf2;--accent:#0d9fa3;--ok:#16a36a;--bad:#df5262;--warn:#d99a2b;
+ --shadow:0 8px 26px rgba(19,43,72,.07);--sidebar-w:248px;
+}
+html{color-scheme:light}
+body{background:var(--bg)!important;color:var(--ink);font:14px/1.7 var(--font)}
+.nav-side{
+ display:flex!important;position:fixed!important;inset:0 0 0 auto!important;
+ width:var(--sidebar-w)!important;min-height:100vh;background:linear-gradient(180deg,#102b46 0%,#0b2138 58%,#081b2d 100%)!important;
+ color:#e8f1fa;border:0!important;box-shadow:-8px 0 30px rgba(5,22,40,.12);z-index:20;
+}
+.nav-user{min-height:86px;padding:20px 18px;border-bottom:1px solid #ffffff16}
+.user-avatar{width:44px;height:44px;background:#1a4662;color:#fff}
+.nav-side .tabs{display:flex!important;flex-direction:column!important;align-self:stretch;max-width:none;overflow-y:auto;overflow-x:hidden;padding:18px 11px;gap:5px}
+.nav-side .tab{
+ display:flex;align-items:center;gap:12px;min-height:46px;padding:0 14px;
+ border:0!important;border-right:3px solid transparent!important;border-radius:9px;
+ color:#c6d5e4;background:transparent;text-align:right;font-size:13px;font-weight:500;
+}
+.nav-side .tab:hover{background:#ffffff10;color:#fff}
+.nav-side .tab[aria-selected=true]{background:#17445c;color:#fff;border-right-color:#27c5b7!important;box-shadow:inset 0 0 18px #0a263b55;font-weight:700}
+.nav-ico{width:25px;font-size:20px;color:#8fd7d3}
+.nav-side .tab .count{margin-inline-start:auto}
+.nav-bottom{padding:18px;border-top:1px solid #ffffff16;color:#d4e5f1}
+.nav-bottom small{color:#8faabd}
+.bar{
+ margin:0 var(--sidebar-w) 0 0!important;min-height:78px;padding:12px 28px;
+ background:var(--panel);border:0;border-bottom:1px solid var(--line);
+ box-shadow:0 2px 12px rgba(16,43,70,.035);gap:18px;
+}
+.brand{gap:12px;font-size:15px}.brand-mark{width:42px;height:42px;border-radius:12px}
+.header-title strong{font-size:18px;font-weight:800;color:#18324c}
+.header-title small{font-size:11px;color:var(--mute)}
+.header-tools{gap:9px}
+.connection-indicator{border:1px solid #d5eee5;background:#effaf5;color:#137a55;padding:8px 12px;border-radius:9px;font-size:12px}
+main{max-width:none!important;margin:0 var(--sidebar-w) 0 0!important;padding:26px 28px 64px!important}
+#viewDashboard{border:0;background:transparent;padding:0;box-shadow:none}
+.dash-heading{margin-bottom:20px!important;align-items:center}
+.dash-heading h1,.ops-title h1{font-size:23px!important;letter-spacing:-.3px;color:#18324c}
+.dash-heading p,.ops-title p{font-size:13px;color:var(--mute)}
+.dash-toolbar{gap:9px}
+.panel,.ops-panel,.ma-chassis,.dash-section,.traffic-card{
+ border:1px solid var(--line)!important;border-radius:15px!important;
+ box-shadow:var(--shadow)!important;background:var(--panel);
+}
+.dash-section{padding:20px!important;margin-bottom:16px!important}
+.dash-section h2,.ops-panel h2{font-size:16px!important;font-weight:750;color:#1c3854}
+.ap-status-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important;margin-bottom:18px!important}
+.ap-status-grid .dash-gauge{
+ min-height:178px!important;padding:19px 16px!important;border:1px solid var(--line)!important;
+ border-radius:15px!important;background:var(--panel)!important;box-shadow:var(--shadow)!important;
+}
+.ap-status-grid .dash-gauge .gtitle{font-size:13px!important;font-weight:650;color:#667990}
+.ap-status-grid .dash-gauge .dial{width:94px!important;height:94px!important;margin:10px auto 7px!important}
+.ap-status-grid .dash-gauge .dial:after{inset:9px!important}
+.ap-status-grid .dash-gauge .dial span{font-size:19px!important;font-weight:800;color:#1c3854}
+.ap-status-grid .dash-gauge .gsub{font-size:11px!important;color:#8291a3}
+.ap-overview-section{padding:19px!important;margin-bottom:17px!important}
+.ap-overview-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px!important}
+.ap-overview-card{
+ min-height:116px!important;padding:16px!important;border-radius:12px!important;
+ border:1px solid var(--line)!important;background:var(--panel)!important;box-shadow:0 3px 12px rgba(19,43,72,.035)!important;
+}
+.ap-overview-card .label{font-size:12px!important;font-weight:600;color:#718198}
+.ap-overview-card strong{font-size:23px!important;color:#1b3550}
+.ap-overview-card strong.ltr{font-size:19px!important}
+.ap-overview-card .foot{font-size:11px!important;color:#8291a3}
+.ap-home-grid{gap:16px!important;margin-bottom:18px!important}
+.ap-home-grid>.dash-section{padding:20px!important}
+.ap-software-facts{gap:10px!important;margin-bottom:14px!important}
+.ap-software-fact{padding:13px 14px!important;border-radius:10px!important;background:#f6f9fc!important;border-color:#e8eef5!important}
+.ap-software-fact small{font-size:11px!important;margin-bottom:5px}
+.ap-software-fact strong{font-size:14px!important;color:#29435d}
+.ap-software-fact strong.ltr{font-size:12px!important}
+.ap-module-grid{gap:10px!important}
+.ap-module-card{padding:13px!important;border-radius:11px!important;background:#fff!important;border-color:#e7edf4!important;min-height:66px}
+.ap-module-icon{width:40px!important;height:40px!important;border-radius:11px!important;font-size:19px!important}
+.ap-module-copy strong{font-size:12px!important;color:#28425c}
+.ap-module-copy small{font-size:10px!important}
+.ap-module-state{font-size:10px!important}
+.ap-traffic-rates{gap:10px!important}
+.ap-traffic-rate{padding:13px!important;border-radius:10px!important}
+.ap-traffic-rate small{font-size:11px!important}
+.ap-traffic-rate strong{font-size:16px!important}
+.ap-traffic-preview,.ap-traffic-preview .traffic-chart,.ap-traffic-preview .dash-empty{min-height:210px!important}
+.ap-traffic-foot,.ap-traffic-foot{font-size:11px!important}
+.ma-chassis{padding:22px!important;margin-bottom:18px!important}
+.ma-chassis-header strong{font-size:19px!important}
+.ma-frame{padding:14px!important;border-radius:13px!important}
+.ma-slots{gap:8px!important}
+.ma-slot{min-height:158px!important;border-radius:10px!important;padding:12px 7px!important}
+.ma-slot .ma-number{font-size:15px!important}
+.ma-slot .ma-code{font-size:12px!important}
+.ma-slot .ma-type{font-size:11px!important}
+.btn{border-radius:9px!important;font-weight:650}
+.btn.primary{background:#0d9fa3!important;border-color:#0d9fa3!important;color:#fff!important}
+.btn.primary:hover{filter:brightness(1.06)}
+.iconbtn{border-radius:10px!important}
+body.sidebar-collapsed .nav-side{width:76px!important}
+body.sidebar-collapsed .bar,body.sidebar-collapsed main{margin-right:76px!important}
+body.sidebar-collapsed .nav-user{justify-content:center;padding-inline:8px}
+body.sidebar-collapsed .nav-user>div,body.sidebar-collapsed .nav-label,body.sidebar-collapsed .nav-bottom small{display:none!important}
+body.sidebar-collapsed .nav-side .tabs{padding-inline:7px}
+body.sidebar-collapsed .nav-side .tab{justify-content:center;padding-inline:5px}
+@media(max-width:1250px){
+ .ap-overview-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .ap-home-grid{grid-template-columns:1fr!important}
+}
+@media(max-width:950px){
+ .ap-status-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .ap-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .bar,main{margin-right:210px!important}
+ .nav-side{width:210px!important}
+}
+@media(max-width:730px){
+ .nav-side{position:fixed!important;inset:0 0 0 auto!important;width:min(290px,86vw)!important;height:100dvh;transform:translateX(110%);z-index:40}
+ body.nav-open .nav-side{transform:translateX(0)}
+ #navOverlay{display:block!important;position:fixed;inset:0;background:#06152188;z-index:39;opacity:0;pointer-events:none}
+ body.nav-open #navOverlay{opacity:1;pointer-events:auto}
+ .bar,main,body.sidebar-collapsed .bar,body.sidebar-collapsed main{margin:0!important}
+ .bar{position:sticky;top:0;z-index:8;flex-wrap:wrap;padding:10px 14px}
+ main{padding:16px 13px 40px!important}
+ .header-title{display:none}
+ .ap-status-grid,.ap-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .ap-module-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:430px){
+ .ap-status-grid,.ap-overview-grid,.ap-module-grid{grid-template-columns:1fr!important}
+ .ap-status-grid .dash-gauge{min-height:155px!important}
+}
+
 </style>
 </head>
 <body>
@@ -1042,25 +1231,28 @@ main{
 <aside class="nav-side" aria-label="منوی اپراتور">
   <div class="nav-user"><span class="user-avatar">👤</span><div><strong>اپراتور شبکه</strong><small>MA5683T · Operator</small></div></div>
   <nav class="tabs" id="tabs" role="tablist">
-    <button class="tab" role="tab" data-tab="dashboard" aria-selected="true"><span class="nav-ico">⌂</span> داشبورد</button>
-    <button class="tab" role="tab" data-tab="inventory" aria-selected="false"><span class="nav-ico">▤</span> وضعیت سیستم و Inventory</button>
-    <button class="tab" role="tab" data-tab="resource" aria-selected="false"><span class="nav-ico">◴</span> منابع و Uplink</button>
-    <button class="tab" role="tab" data-tab="traffic" aria-selected="false"><span class="nav-ico">⇅</span> ترافیک زنده Interface</button>
-    <button class="tab" role="tab" data-tab="ports" aria-selected="false"><span class="nav-ico">◉</span> پورت‌ها و ONT</button>
-    <button class="tab" role="tab" data-tab="alarms" aria-selected="false"><span class="nav-ico">♧</span> آلارم‌ها و گزارش</button>
-    <button class="tab" role="tab" data-tab="new" aria-selected="false"><span class="nav-ico">＋</span> ثبت ONT جدید <span class="count" id="afCount" hidden>0</span></button>
-    <a class="tab" href="/management">مدیریت OLT</a>
-    <a class="tab" href="/ftth">مدیریت FTTH</a>
+    <button class="tab" role="tab" data-tab="dashboard" aria-selected="true"><span class="nav-ico">⌂</span><span class="nav-label">داشبورد</span></button>
+    <button class="tab" role="tab" data-tab="inventory" aria-selected="false"><span class="nav-ico">▤</span><span class="nav-label">وضعیت سیستم و Inventory</span></button>
+    <button class="tab" role="tab" data-tab="resource" aria-selected="false"><span class="nav-ico">◴</span><span class="nav-label">منابع و Uplink</span></button>
+    <button class="tab" role="tab" data-tab="traffic" aria-selected="false"><span class="nav-ico">⇅</span><span class="nav-label">ترافیک زنده Interface</span></button>
+    <button class="tab" role="tab" data-tab="ports" aria-selected="false"><span class="nav-ico">◉</span><span class="nav-label">پورت‌ها و ONT</span></button>
+    <button class="tab" role="tab" data-tab="alarms" aria-selected="false"><span class="nav-ico">♧</span><span class="nav-label">آلارم‌ها و گزارش</span></button>
+    <button class="tab" role="tab" data-tab="new" aria-selected="false"><span class="nav-ico">＋</span><span class="nav-label">ثبت ONT جدید</span> <span class="count" id="afCount" hidden>0</span></button>
+    <a class="tab" href="/management"><span class="nav-ico">▦</span><span class="nav-label">مدیریت OLT</span></a>
+    <a class="tab" href="/ftth"><span class="nav-ico">⌘</span><span class="nav-label">مدیریت FTTH</span></a>
   </nav>
   <div class="nav-bottom"><span class="tiny-led"></span> Huawei SmartAX MA5683T <small>OLT Operator Console</small></div>
 </aside>
+<div id="navOverlay" aria-hidden="true"></div>
 <header class="bar">
   <div class="brand"><div class="brand-mark">H</div><div><strong>HUAWEI <span class="brand-device">MA5683T</span></strong><small>GPON Access Terminal</small></div></div>
   <div class="header-title"><strong>داشبورد اپراتور OLT - MA5683T</strong><small>پایش سلامت، منابع و ظرفیت شبکه فیبر نوری</small></div>
   <div class="header-tools">
-    <span class="connection-indicator" id="connectionIndicator"><i class="led warn"></i><span id="connectionLabel">پیش‌نمایش آفلاین</span></span>
+    <button class="iconbtn nav-toggle" id="navToggle" type="button" aria-label="باز و بسته کردن منو" title="منو">☰</button>
+    <span class="connection-indicator" id="connectionIndicator"><i class="led warn"></i><span id="connectionLabel">قطع اتصال</span></span>
     <div class="conn" id="conn" hidden><span id="connText" class="mono"></span><button class="btn small" id="disc">قطع اتصال</button></div>
     <button class="btn small top-connect" id="connectNav" type="button">اتصال به OLT</button>
+    <button class="iconbtn" id="directionToggle" type="button" title="RTL / LTR">⇄</button>
     <button class="iconbtn" id="theme" aria-label="تغییر تم روشن/تیره" title="تغییر تم">☼</button>
   </div>
 </header>
@@ -1098,7 +1290,7 @@ main{
   <!-- بخش اپراتوری: هیچ مقدار نمایشی ساختگی نیست؛ داده‌ها از CLI خوانده می‌شوند -->
   <section id="viewDashboard" hidden>
     <div class="dash-heading"><div><h1>نمای کلی شبکه و تجهیزات</h1><p>اطلاعات عملیاتی و نقشه شاسی Huawei MA5683T</p></div>
-      <div class="dash-toolbar"><span class="read-time" id="dashLastRead">بدون داده زنده</span><button class="btn primary" id="dashRefresh" onclick="refreshOperator('dashboard',true)" type="button">⟳ بروزرسانی از OLT</button></div></div>
+      <div class="dash-toolbar"><span class="read-time" id="dashLastRead">بدون داده زنده</span><button class="btn small" id="dashboardEdit" type="button">ویرایش چیدمان</button><div id="dashboardEditActions" hidden><button class="btn small primary" id="dashboardSave" type="button">ذخیره</button><button class="btn small" id="dashboardDiscard" type="button">انصراف</button><button class="btn small" id="dashboardAddWidget" type="button">＋ افزودن ویجت</button><button class="btn small" id="dashboardReset" type="button">بازنشانی</button></div><div id="dashboardAddMenu" hidden></div><button class="btn primary" id="dashRefresh" onclick="refreshOperator('dashboard',true)" type="button">⟳ بروزرسانی از OLT</button></div></div>
     <div id="opsDashboard"></div>
   </section>
   <section id="viewInventory" hidden>
@@ -1129,7 +1321,7 @@ main{
     <div class="traffic-kpis" id="trafficKpis"></div>
     <div class="traffic-main">
       <article class="traffic-card"><div class="traffic-card-head"><h2 id="trafficChartTitle">روند ترافیک Interface 0/8/0</h2><div class="traffic-legend"><span><i style="background:#0b9fbd"></i>Upstream</span><span><i style="background:#8b65d6"></i>Downstream</span></div></div><div id="trafficChart"></div><div class="traffic-foot" id="trafficChartFoot">پس از دریافت اولین نمونه، نمودار شروع به رسم می‌کند.</div></article>
-      <article class="traffic-card"><div class="traffic-card-head"><h2>نمونه فعلی</h2><span class="badge" id="trafficSampleTime">بدون نمونه</span></div><div id="trafficSelectedDetail" class="traffic-current-grid"></div><details class="ops-raw" style="margin-top:14px"><summary>نمایش خروجی CLI</summary><pre class="code" id="trafficRaw">هنوز داده‌ای دریافت نشده است.</pre></details></article>
+      <article class="traffic-card"><div class="traffic-card-head"><h2>آخرین قرائت</h2><span class="badge" id="trafficSampleTime">بدون نمونه</span></div><div id="trafficSelectedDetail" class="traffic-current-grid"></div><details class="ops-raw" style="margin-top:14px"><summary>نمایش خروجی CLI</summary><pre class="code" id="trafficRaw">هنوز داده‌ای دریافت نشده است.</pre></details></article>
     </div>
     <div class="traffic-card"><div class="traffic-card-head"><h2>وضعیت ترافیک همه Interfaceهای انتخابی</h2><span class="muted small" id="trafficPortSummary">—</span></div><div class="traffic-port-grid" id="trafficPortGrid"></div><p class="traffic-foot">نرخ‌ها مستقیماً از خروجی «display port traffic» خوانده می‌شوند؛ در صورت خطای دستور یا نبود خروجی عدد صفر فرض نمی‌شود. این روش Polling از CLI است، نه SNMP Trap یا Streaming telemetry.</p></div>
   </section>
@@ -1285,7 +1477,7 @@ function setConnected(st) {
   S.deviceId=st.device_id;
   S.connected=!!st.connected;
   $("#conn").hidden=!S.connected;
-  $("#connectionLabel").textContent=S.connected?"متصل به دستگاه":"پیش‌نمایش آفلاین";
+  $("#connectionLabel").textContent=S.connected?"متصل به دستگاه":"قطع اتصال";
   $("#connectionIndicator").style.background=S.connected?"#e6f8ef":"#fff2d7";
   $("#connectionIndicator").style.color=S.connected?"#10855a":"#966a1c";
   $("#connectNav").hidden=S.connected;
@@ -1520,20 +1712,35 @@ function renderPort(fsp, r) {
   const body = $("#portBody"); body.textContent = "";
   const online = r.onts.filter(o => o.run === "online").length;
   const q = h("input", {dir: "auto", placeholder: "جستجوی ID یا Serial", "aria-label": "جستجو"});
+  const statuses = [...new Set(r.onts.map(o => String(o.run || "unknown").toLowerCase()))].sort();
+  const status = h("select", {"aria-label":"فیلتر وضعیت ONT"},
+    h("option", {value:"all", text:"همه وضعیت‌ها"}),
+    ...statuses.map(v => h("option", {value:v, text:v === "online" ? "آنلاین" : v === "offline" ? "آفلاین" : v === "unknown" ? "نامشخص" : v})));
+  const sort = h("select", {"aria-label":"مرتب‌سازی ONT"},
+    h("option", {value:"original", text:"ترتیب دستگاه"}),
+    h("option", {value:"id", text:"شناسه ONT"}),
+    h("option", {value:"serial", text:"Serial"}),
+    h("option", {value:"status", text:"وضعیت"}));
+  const resultCount = h("span", {class:"muted small", "aria-live":"polite"});
   const tb = h("tbody");
   const fill = () => {
     const k = q.value.trim().toLowerCase(); tb.textContent = "";
-    const rows = r.onts.filter(o => !k || String(o.id) === k || o.sn.toLowerCase().includes(k));
+    const rows = r.onts.filter(o => (!k || String(o.id) === k || String(o.sn || "").toLowerCase().includes(k)) &&
+      (status.value === "all" || String(o.run || "unknown").toLowerCase() === status.value));
+    if (sort.value === "id") rows.sort((a,b) => Number(a.id) - Number(b.id));
+    if (sort.value === "serial") rows.sort((a,b) => String(a.sn || "").localeCompare(String(b.sn || "")));
+    if (sort.value === "status") rows.sort((a,b) => String(a.run || "").localeCompare(String(b.run || "")) || Number(a.id) - Number(b.id));
+    resultCount.textContent = rows.length + " از " + r.onts.length + " ONT";
     rows.forEach(o => tb.append(h("tr", {tabindex: "0", onclick: () => openDetail(fsp, o), onkeydown: e => { if (e.key === "Enter") openDetail(fsp, o); }},
       h("td", {class: "mono", text: o.id}), h("td", {class: "mono ltr", text: o.sn}),
       h("td", {}, h("span", {class: "state"}, h("span", {class: "led " + tone(o.run)}), o.run)),
       h("td", {text: o.config}), h("td", {text: o.match}))));
     if (!rows.length) tb.append(h("tr", {}, h("td", {colspan: "5", class: "muted", text: "موردی پیدا نشد."})));
   };
-  q.oninput = fill;
+  q.oninput = status.onchange = sort.onchange = fill;
   body.append(
-    h("div", {class: "toolbar"}, q,
-      h("span", {class: "muted small", text: `${r.onts.length} ONT ثبت‌شده، ${online} آنلاین` + (r.next_free != null ? `. اولین ID آزاد: ${r.next_free}` : ". ظرفیت پر است.")}),
+    h("div", {class: "toolbar"}, q, status, sort, resultCount,
+      h("span", {class: "muted small", text: `${r.onts.length} ONT ثبت‌شده، ${online} آنلاین، ${r.onts.filter(o => o.run === "offline").length} آفلاین` + (r.next_free != null ? `. اولین ID آزاد: ${r.next_free}` : ". ظرفیت پر است.")}),
       h("button", {class: "btn small", type: "button", onclick: () => loadPort(fsp), text: "به‌روزرسانی"})),
     h("div", {class: "tablewrap"}, h("table", {},
       h("thead", {}, h("tr", {}, ["ID", "Serial", "وضعیت", "Config", "Match"].map(t => h("th", {text: t})))), tb)));
@@ -1766,56 +1973,61 @@ function parseMA5683TVersion(entry) {
     standbyData:pick(/Standby Mainboard Running Area Information:[\s\S]*?Current Data Area\s*:\s*(Area [AB])/i)};
 }
 function ma5683Chassis(entry) {
-  const box=h("section",{class:"ma-chassis"});
-  const rows=parseMA5683TBoards(entry);
-  const count=[...rows.values()].filter(x=>x.model).length;
-  const observed=rows.size;
-  box.append(h("div",{class:"ma-chassis-header"},
-    h("strong",{text:"Huawei MA5683T · اسلات‌های 0 تا 12"}),
-    h("span",{class:"ma-topology",text:observed===13?`${count} کارت نصب‌شده · ${13-count} اسلات خالی در گزارش`:`${observed} اسلات شناسایی‌شده از ۱۳ · بقیه نامشخص`})));
-  const types=Array.from({length:13},(_,i)=>i<=5?"Service / GPON":i<=7?"Main Control":i<=9?"Uplink":"نوع نامشخص");
-  const rack=h("div",{class:"ma-frame"}),slots=h("div",{class:"ma-slots"});
-  for(let i=0;i<13;i++) {
-    const b=rows.get(i), installed=!!b?.model, known=!!b;
-    const abnormal=installed && !/^(Normal|Active_normal|Standby_normal)$/i.test(b.status);
-    const el=h(installed?"button":"div",{class:"ma-slot"+(installed?" detected":"")+(abnormal?" problem":""),
-      type:installed?"button":null,
-      title:`Slot ${i}: ${installed?b.model+" / "+b.status:known?"بدون کارت در خروجی":"وضعیت نامشخص"}`,
-      ...(installed?{onclick:()=>showBoardDetails(i,b)}:{})},
-      h("div",{class:"ma-number",text:String(i)}),h("div",{class:"ma-led"}),
-      h("div",{class:"ma-type",text:types[i]}),
-      h("div",{class:"ma-code",text:installed?b.model:known?"خالی":"نامشخص"}),
-      h("small",{text:installed?b.status:""}),
-      installed?h("small",{class:"ma-open-hint",text:"مشاهده جزئیات"}):null);
-    slots.append(el);
-  }
-  rack.append(slots);box.append(rack);
-  box.append(h("p",{class:"ma-legend",text:"شماره اسلات‌ها و کارت‌ها مطابق display board 0 هستند. رنگ سبز یعنی کارت با وضعیت عادی گزارش شده؛ پورت‌ها و ظرفیت مشترکین از این جدول قابل تعیین نیستند. جایگاه‌های تغذیه در این خروجی گزارش نشده‌اند."}));
-  if(!rows.size)box.append(operatorEmpty("اطلاعات شاسی هنوز خوانده نشده یا فرمت آن قابل تشخیص نیست."));
-  return box;
+ const box=h("section",{class:"ma-chassis"});
+ const rows=parseMA5683TBoards(entry);
+ const found=[...rows.entries()].sort((a,b)=>a[0]-b[0]);
+ box.append(h("div",{class:"ma-chassis-header"},
+  h("strong",{text:"Huawei MA5683T · کارت‌های شناسایی‌شده"}),
+  h("span",{class:"ma-topology",text:entry?.supported?found.length+" ردیف قابل تشخیص از خروجی دستگاه":"اطلاعات Inventory موجود نیست"})));
+ if(!entry?.supported||!found.length){box.append(operatorEmpty("اطلاعات زنده اسلات‌ها موجود نیست؛ موقعیت کارت‌ها حدس زده نمی‌شود."));return box;}
+ const rack=h("div",{class:"ma-frame"}),slots=h("div",{class:"ma-slots ma-slots-live"});
+ found.forEach(([slot,b])=>{
+  const installed=!!b?.model;
+  const abnormal=installed&&!/^(Normal|Active_normal|Standby_normal)$/i.test(b.status||"");
+  const node=h(installed?"button":"div",{class:"ma-slot"+(installed?" detected":"")+(abnormal?" problem":""),type:installed?"button":null,title:"Slot "+slot},
+   h("div",{class:"ma-number",text:String(slot)}),h("div",{class:"ma-led"}),
+   h("div",{class:"ma-code",text:b.model||"خالی در خروجی"}),
+   h("small",{text:b.status||"بدون وضعیت"}),
+   installed?h("small",{class:"ma-open-hint",text:"مشاهده جزئیات"}):null);
+  if(installed)node.onclick=()=>showBoardDetails(slot,b);
+  slots.append(node);
+ });
+ rack.append(slots);box.append(rack);
+ box.append(h("p",{class:"ma-legend",text:"نمای شاسی بر اساس ردیف‌های قابل تشخیص در خروجی واقعی display board 0 ساخته شده است؛ اسلات نامشخص یا کارت فرضی نمایش داده نمی‌شود."}));
+ return box;
 }
 
 async function showBoardDetails(slot, board) {
-  dialog(h("h3",{text:`جزئیات کارت اسلات ${slot}`}),
+  dialog(h("h3",{text:"جزئیات کارت اسلات "+slot}),
     h("div",{class:"row",style:"align-items:center"},h("span",{class:"spin"}),"در حال دریافت اطلاعات زنده کارت و پورت‌ها از OLT…"));
   try {
     const data=await api(`/api/board/${slot}`);
     const ports=h("div",{class:"board-pon-grid"});
-    if(data.ports.length) {
+    if(Array.isArray(data.ports)&&data.ports.length) {
       data.ports.forEach(fsp=>ports.append(h("button",{class:"btn small",type:"button",onclick:()=>{
-        dlg.close(); setTab("ports");
+        dlg.close();setTab("ports");
         if(!S.ports.includes(fsp)){S.ports.push(fsp);store.set("olt.ports",S.ports);}
         loadPort(fsp);
       }},h("span",{class:"mono ltr",text:fsp})," · مشاهده ONTها")));
-    } else {
-      ports.append(operatorEmpty("شناسه پورت‌ها از خروجی CLI این کارت قابل استخراج نبود؛ هیچ پورتی به‌صورت حدسی ساخته نشده است."));
-    }
+    } else ports.append(operatorEmpty("شناسه پورت‌ها از خروجی CLI این کارت قابل استخراج نبود؛ هیچ پورتی به‌صورت حدسی ساخته نشده است."));
+    const portStatus=h("div",{class:"board-port-status-grid"});
+    if(Array.isArray(data.port_info)&&data.port_info.length){
+      data.port_info.forEach(item=>{
+        const card=h("article",{class:"board-port-status "+(item.ok?"ok":"bad")});
+        card.append(h("div",{class:"board-port-status-head"},
+          h("strong",{text:"PON "+item.port_id}),
+          h("span",{class:"badge "+(item.ok?"good":"bad"),text:item.ok?"پاسخ دریافت شد":"خطا در قرائت"})));
+        card.append(h("pre",{class:"code",text:String(item.raw||"").slice(0,1200)}));
+        portStatus.append(card);
+      });
+    }else portStatus.append(operatorEmpty("خروجی وضعیت پورت GPON در API فعلی موجود نیست."));
     const raw=h("details",{class:"ops-raw"},h("summary",{text:"خروجی خام جزئیات کارت"}),h("pre",{class:"code",text:data.detail||"بدون خروجی"}));
     const rawPorts=h("details",{class:"ops-raw"},h("summary",{text:"خروجی خام وضعیت پورت‌ها"}),h("pre",{class:"code",text:data.port_state||data.port_error||"بدون خروجی"}));
-    const rawPortInfo=h("details",{class:"ops-raw"},h("summary",{text:"خروجی خام اطلاعات تک‌تک پورت‌ها"}),h("pre",{class:"code",text:(data.port_info||[]).map(x=>"Port "+x.port_id+"\\n"+x.raw).join("\\n\\n")||"بدون خروجی"}));
-    dialog(h("h3",{text:`اسلات ${slot} · ${data.board.board||board.model}`}),
+    const rawPortInfo=h("details",{class:"ops-raw"},h("summary",{text:"خروجی خام اطلاعات تک‌تک پورت‌ها"}),h("pre",{class:"code",text:(data.port_info||[]).map(x=>"Port "+x.port_id+"\n"+x.raw).join("\n\n")||"بدون خروجی"}));
+    dialog(h("h3",{text:"اسلات "+slot+" · "+(data.board.board||board.model)}),
       h("div",{class:"row"},badge("وضعیت",data.board.status),badge("نوع کارت",data.board.board)),
-      h("h3",{text:"پورت‌های شناسایی‌شده"}),ports,
+      h("h3",{text:"نتیجه قرائت پورت‌های GPON"}),portStatus,
+      h("h3",{text:"شناسه‌های پورت قابل استفاده"}),ports,
       data.port_error?h("div",{class:"err",text:"خواندن وضعیت پورت‌ها: "+data.port_error}):null,
       raw,rawPorts,rawPortInfo,h("div",{class:"actions"},closeBtn()));
   } catch(e) {
@@ -1884,20 +2096,7 @@ async function refreshOperator(name,force=false) {
    The illustrative board snapshot is from the user's submitted CLI, NOT live telemetry.
    No demo values are substituted for unavailable ONT/CPU/RAM/optical/alarm data.
 */
-const sampleBoard = `SlotID BoardName Status
-0 H807GPBD Normal
-1 H807GPBD Normal
-2
-3
-4
-5
-6 H801SCUN Standby_normal
-7 H801SCUN Active_normal
-8 H801GICF Normal
-9 H801GICF Normal
-10
-11
-12`;
+
 let scanPortData=null;
 let scanBusy=false;
 const viewDash=()=>$("#opsDashboard");
@@ -1959,81 +2158,30 @@ function uplinkPorts() {
  return found;
 }
 function machineMetric(label,value,suffix,percent,caption) {
- const val=percent==null?0:percent;
- const w=h("div",{class:"dash-gauge"},h("div",{class:"gtitle",text:label}),
-    h("div",{class:"dial",style:`--val:${Math.min(100,Math.max(0,val))}%`},h("span",{text:txt(value)+(value==null?"":suffix)})),
-    h("div",{class:"gsub",text:caption||""}));return w;
+ const dialClass="dial"+(percent==null?" unknown":"");
+ const dialStyle=percent==null?"":"--val:"+Math.min(100,Math.max(0,percent))+"%";
+ return h("div",{class:"dash-gauge"},h("div",{class:"gtitle",text:label}),
+   h("div",{class:dialClass,style:dialStyle},h("span",{text:txt(value)+(value==null?"":suffix)})),
+   h("div",{class:"gsub",text:caption||""}));
 }
 function physicalChassis(boards,live) {
- const panel=sec("نمای فیزیکی شاسی و کارت‌ها","▦",live?"از خروجی زنده display board 0":"نمونه شاسی ارسالی · غیرزنده");
- const frame=h("div",{class:"dash-chassis"}),rack=h("div",{class:"dash-slots"});
- const entries=parseMA5683TBoards(boards);
- const detail=h("div",{class:"ops-note",style:"margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px",text:"برای مشاهده جزئیات، یک اسلات را انتخاب کنید."});
- let selection=0;
- function selectSlot(i,b,known){
-   const seq=++selection;
-   detail.textContent="";
-   const label=b?.model|| (known?"خالی":"نامشخص");
-   const state=b?.status|| (known?"کارت نصب نشده":"اطلاعاتی از دستگاه دریافت نشده");
-   detail.append(h("div",{style:"font-weight:700;margin-bottom:8px",text:`اسلات ${i} | ${label} | وضعیت: ${state} | ${live?"داده دستگاه":"نمونه غیرزنده"}`}));
-   rack.querySelectorAll(".dash-slot").forEach((node,n)=>{node.style.outline=n===i?"2px solid var(--accent)":"";node.setAttribute("aria-pressed",String(n===i));});
-   const isGpon=/GPBD/i.test(b?.model||"");
-   if(!isGpon){
-     detail.append(h("p",{text:known?"این اسلات کارت GPON نصب‌شده ندارد؛ خواندن ONT برای آن فعال نیست.":"اطلاعات نصب کارت نامشخص است؛ ابتدا Inventory را از OLT بخوانید."}));
-     return;
-   }
-   detail.append(h("p",{text:live?"برای دریافت وضعیت واقعی ONTها روی پورت موردنظر کلیک کنید. فقط همان پورت خوانده می‌شود.":"در حالت پیش‌نمایش، دریافت اطلاعات پورت و ONT غیرفعال است."}));
-   const ports=h("div",{style:"display:flex;flex-wrap:wrap;gap:7px;margin:10px 0"});
-   const result=h("div",{class:"dash-empty",text:"پورتی انتخاب نشده است."});
-   for(let p=0;p<8;p++){
-     const fsp=`0/${i}/${p}`;
-     const button=h("button",{class:"btn small",type:"button",text:fsp});
-     button.disabled=!live;
-     button.onclick=async()=>{
-       const token=++selection;
-       ports.querySelectorAll("button").forEach(x=>{x.setAttribute("aria-pressed",String(x===button));});
-       result.textContent="در حال خواندن "+fsp+" از OLT…";
-       try{
-         const response=await api("/api/port?fsp="+encodeURIComponent(fsp));
-         if(token!==selection)return;
-         const onts=Array.isArray(response.onts)?response.onts:[];
-         const online=onts.filter(o=>String(o.run).toLowerCase()==="online").length;
-         result.textContent="";
-         result.append(h("strong",{text:`پورت ${fsp} | ONT ثبت‌شده: ${onts.length} | آنلاین: ${online} | آفلاین/سایر: ${onts.length-online}`}));
-         if(!onts.length){result.append(h("p",{text:"ONT ثبت‌شده‌ای در خروجی این پورت شناسایی نشد."}));return;}
-         const table=h("table",{style:"width:100%;margin-top:10px;text-align:right;direction:rtl"});
-         table.append(h("thead",{},h("tr",{},...["ONT ID","Serial Number","Run State","Config State","Match State"].map(x=>h("th",{text:x})))));
-         const tbody=h("tbody");
-         onts.forEach(o=>tbody.append(h("tr",{},...["id","sn","run","config","match"].map(k=>h("td",{text:String(o[k]??"—")})))));
-         table.append(tbody);
-         result.append(h("div",{style:"overflow-x:auto"},table));
-       }catch(e){if(token===selection){result.textContent="";result.append(h("span",{class:"err",text:"خطا در خواندن پورت "+fsp+": "+e.message}));}}
-     };
-     ports.append(button);
-   }
-   detail.append(ports,result);
- }
- for(let i=0;i<=12;i++){
-  const b=entries.get(i),model=b?.model||"",state=b?.status||"",installed=!!model,known=entries.has(i);
-  const typ=model.includes("GPBD")?"GPON":model.includes("SCUN")?"Control":model.includes("GICF")?"Uplink":"";
-  const cls=/standby/i.test(state)?"standby":/^(normal|active_normal)$/i.test(state)?"ok":state?"bad":"";
-  const lbl=/standby/i.test(state)?"Standby":/active/i.test(state)?"Active":/^normal$/i.test(state)?"Normal":state||"نامشخص";
-  const card=h("div",{class:"dash-slot "+(installed?"filled":"empty-slot"),title:`Slot ${i} ${model||""} ${state||""}`},
-     h("div",{class:"slot-n",text:String(i)}),
-     installed?h("div",{class:"slot-model",text:model}):h("div",{class:"slot-model",text:known?"خالی":"نامشخص"}),
-     installed?h("span",{class:"slot-status "+cls,text:lbl}):h("span",{class:"slot-status",text:known?"Empty":"?"}),
-     installed?h("div",{class:"slot-connectors "+(typ==="GPON"?"":typ==="Control"?"control":"uplink")},
-        Array.from({length:typ==="GPON"?8:4},()=>h("i"))):h("div",{class:"slot-blank",text:"◇"}),
-     h("div",{class:"slot-kind",text:typ|| (known?"Empty Slot":"Unknown")}));
-  card.setAttribute("role","button");card.setAttribute("tabindex","0");card.setAttribute("aria-label","جزئیات اسلات "+i);
-  card.onclick=()=>selectSlot(i,b,known);
-  card.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectSlot(i,b,known);}};
+ const panel=sec("نمای فیزیکی شاسی و کارت‌ها","▦",live?"کارت‌های شناسایی‌شده از خروجی OLT":"اطلاعات زنده در دسترس نیست");
+ const entries=parseMA5683TBoards(boards),found=[...entries.entries()].sort((a,b)=>a[0]-b[0]);
+ if(!live||!boards?.supported){panel.append(operatorEmpty("برای نمایش شاسی باید به OLT متصل شوید و خروجی Inventory با موفقیت دریافت شود."));return panel;}
+ if(!found.length){panel.append(operatorEmpty("هیچ اسلات یا کارتی از خروجی فعلی OLT قابل تشخیص نیست؛ جایگاه سخت‌افزاری حدس زده نمی‌شود."));return panel;}
+ const rack=h("div",{class:"dash-slots dash-slots-live"});
+ function selectSlot(slot,board){showBoardDetails(slot,board);}
+ found.forEach(([slot,b])=>{
+  const installed=!!b?.model,abnormal=installed&&!/^(Normal|Active_normal|Standby_normal)$/i.test(b.status||"");
+  const card=h(installed?"button":"div",{class:"dash-slot "+(installed?"filled":"empty-slot")+(abnormal?" problem":""),type:installed?"button":null,title:"Slot "+slot+" · "+(b.model||"خالی/نامشخص")},
+   h("div",{class:"slot-n",text:String(slot)}),h("div",{class:"slot-model",text:b.model||"خالی در خروجی"}),
+   h("span",{class:"slot-status "+(abnormal?"bad":"ok"),text:b.status||"بدون وضعیت"}),
+   h("div",{class:"slot-kind",text:installed?"کارت شناسایی‌شده":"اسلات گزارش‌شده"}));
+  if(installed)card.onclick=()=>selectSlot(slot,b);
   rack.append(card);
- }
- frame.append(rack);panel.append(frame,detail);
- panel.append(h("div",{class:"chassis-legend"},
-  h("span",{},h("i")," کارت عادی / Active"),h("span",{},h("i",{class:"standby-dot"})," آماده‌به‌کار"),
-  h("span",{},h("i",{class:"unknown-dot"})," اسلات بدون کارت / نامشخص")));
+ });
+ panel.append(h("div",{class:"dash-chassis"},rack));
+ panel.append(h("p",{class:"chassis-legend",text:"فقط اسلات‌هایی نمایش داده می‌شوند که در خروجی واقعی OLT گزارش شده‌اند. جزئیات و شناسه پورت‌ها از API خوانده می‌شوند؛ هیچ کارت یا پورتی از روی الگوی شاسی ساخته نمی‌شود."}));
  return panel;
 }
 function formatNumber(x){return x==null?"—":x.toLocaleString("en-US");}
@@ -2071,10 +2219,10 @@ async function scanObservedPorts(){
 function renderModernDashboard(){
  const target=viewDash();target.textContent="";
  const live=!!S.connected;
- const boards=live?rawSection("inventory","boards"):{supported:true,raw:sampleBoard};
+ const boards=live?rawSection("inventory","boards"):{supported:false,raw:""};
  const complete=live && ["system","inventory","resource","alarms","uplinks"].every(k=>operatorCache[k]);
  const version=complete?parseMA5683TVersion(rawSection("system","version")):
-   (!live?{version:"MA5600V800R013C10",patch:"SPC205",uptime:"3 day(s) 0 hour(s) 30 minute(s)",product:"MA5683T"}:{});
+   {};
  const stats=live?scanPortData:null;
  const total=stats?.items.reduce((sum,p)=>sum+p.used,0)??null;
  const online=stats?.items.reduce((sum,p)=>sum+p.online,0)??null;
@@ -2092,8 +2240,8 @@ function renderModernDashboard(){
 
  if(!live){
   target.append(h("div",{class:"dash-notice"},
-   h("div",{},h("strong",{text:"حالت پیش‌نمایش · اتصال برقرار نیست"}),
-    h("div",{text:"نقشه شاسی و نسخه نرم‌افزار نمونه‌اند؛ شاخص‌های زنده تا اتصال به OLT نمایش داده نمی‌شوند."})),
+   h("div",{},h("strong",{text:"اتصال به OLT برقرار نیست"}),
+    h("div",{text:"اطلاعات شاسی، نسخه و شاخص‌های عملیاتی پس از اتصال و دریافت پاسخ واقعی از OLT نمایش داده می‌شوند."})),
    h("button",{class:"btn primary small",type:"button",onclick:()=>setTab("connect"),text:"اتصال به OLT"})));
  }else if(!complete){
   target.append(h("div",{class:"dash-notice"},
@@ -2120,22 +2268,23 @@ function renderModernDashboard(){
   h("strong",{text:txt(value)}),
   h("small",{class:"foot",text:foot||""}));
  overviewGrid.append(
-  overviewCard("مدل OLT",version.product||(!live?"MA5683T":"—"),live?"اطلاعات display version":"مدل در پیش‌نمایش"),
+  overviewCard("مدل OLT",version.product,live?"اطلاعات display version":"پس از اتصال به OLT"),
   overviewCard("کارت‌های نصب‌شده",boardKnown?String(installed):"—",boardKnown?"از خروجی Inventory":"اطلاعات کارت‌ها موجود نیست"),
   overviewCard("ONT ثبت‌شده",formatNumber(total),stats?stats.items.length+" پورت اسکن‌شده":"پس از اسکن پورت‌های انتخابی"),
   overviewCard("آنلاین / آفلاین",total==null?"—":formatNumber(online)+" / "+formatNumber(offline),"بر اساس پورت‌های اسکن‌شده","good"),
-  overviewCard("آلارم فعال",formatNumber(alarms),complete?"طبق خروجی CLI":"در انتظار دریافت آلارم‌ها",alarms>0?"warn":"")
+  overviewCard("آلارم فعال",formatNumber(alarms),complete?"طبق خروجی CLI":"در انتظار دریافت آلارم‌ها",alarms>0?"warn":""),
+  overviewCard("توان نوری ONT","—","در API فعلی Optical Power ارائه نمی‌شود")
  );
  overview.append(overviewGrid);target.append(overview);
 
  /* کارت‌های سخت‌افزاری و نسخه؛ جایگزین بخش Software در الگوی aaPanel */
  const homeGrid=h("div",{class:"ap-home-grid"});
- const software=sec("ماژول‌ها و نرم‌افزار","▣",live?"اطلاعات دریافت‌شده از OLT":"پیش‌نمایش غیرزنده");
+ const software=sec("ماژول‌ها و نرم‌افزار","▣",live?"اطلاعات دریافت‌شده از OLT":"پس از اتصال به OLT");
  const facts=h("div",{class:"ap-software-facts"});
  const fact=(label,value,ltr)=>h("div",{class:"ap-software-fact"},
   h("small",{text:label}),h("strong",{class:ltr?"ltr":"" ,text:txt(value)}));
  facts.append(
-  fact("مدل دستگاه",version.product||(!live?"MA5683T":null),false),
+  fact("مدل دستگاه",version.product,false),
   fact("نسخه نرم‌افزار",version.version,false),
   fact("Patch",version.patch,true),
   fact("مدت فعالیت",version.uptime,true)
@@ -2160,7 +2309,7 @@ function renderModernDashboard(){
    h("span",{class:"ap-module-state "+stateClass,text:stateLabel})
   ));
  });
- if(!moduleEntries.length)modules.append(h("div",{class:"dash-empty",text:live?"اطلاعات کارت‌ها از OLT دریافت نشده است.":"اطلاعات کارت‌ها در حالت پیش‌نمایش موجود نیست."}));
+ if(!moduleEntries.length)modules.append(h("div",{class:"dash-empty",text:live?"اطلاعات کارت‌ها از OLT دریافت نشده است.":"اطلاعات کارت‌ها پس از اتصال به OLT نمایش داده می‌شود."}));
  software.append(modules);
  homeGrid.append(software);
 
@@ -2185,7 +2334,7 @@ function renderModernDashboard(){
  homeGrid.append(traffic);
  target.append(homeGrid);
 
- /* نمای شاسی قبلی بدون تغییر در منطق انتخاب کارت و پورت */
+ /* شاسی پویا: فقط کارت‌های موجود در خروجی Inventory */
  target.append(physicalChassis(boards,live&&!!boards?.supported));
 
  /* ظرفیت GPON و وضعیت Uplink / فن */
@@ -2258,7 +2407,7 @@ function renderModernDashboard(){
 
  const end=h("p",{class:"ops-note",text:
   (live?"داده‌های نمایش‌داده‌شده مربوط به آخرین بازخوانی هستند، نه جریان لحظه‌ای. ":
-   "اطلاعات شاسی و نسخه فوق نمونه غیرزنده بر اساس خروجی‌های قبلی شما هستند. ")+
+   "اطلاعات شاسی و نسخه پس از اتصال و قرائت مستقیم از OLT نمایش داده می‌شوند. ")+
   "Software: "+txt(version.version)+" · Patch: "+txt(version.patch)+" · "+
   (boardKnown?installed+" کارت شناسایی‌شده":"تعداد کارت‌ها نامشخص")+
   " · Uptime: "+txt(version.uptime)+". در صورت عدم امکان تفسیر خروجی، «—» نمایش داده می‌شود."
@@ -2269,8 +2418,9 @@ function renderModernDashboard(){
  if(complete){
   const at=Math.min(...["system","inventory","resource","uplinks","alarms"].map(k=>operatorCache[k].collected_at||0));
   last.textContent="آخرین دریافت: "+new Date(at*1000).toLocaleString("fa-IR");
- }else last.textContent=live?"در انتظار تکمیل داده‌ها":"نمونه آفلاین";
+ }else last.textContent=live?"در انتظار تکمیل داده‌ها":"داده زنده موجود نیست";
  $("#dashRefresh").disabled=!live;
+ mountDashboardLayout();
 }
 
 
@@ -2352,8 +2502,45 @@ async function boot() {
     if (st.connected) loadAutofind();
   } catch (e) { console.error(e); }
 }
+/* ── Local dashboard editor adapted from MikroDash interaction patterns ── */
+let dashboardLayoutSaved=cleanDashboardLayout(store.get("olt.dashboard.layout.v1",{}));
+let dashboardLayoutDraft=dashboardLayoutSaved,dashboardLayoutEditing=false,dashboardLayoutBound=false,dashboardDraggingId="",dashboardResizePointer=null,dashboardResizeMoved=false;
+const dashboardWidgetTitles={notice:"وضعیت اتصال",health:"سلامت OLT",overview:"نمای کلی",software:"نرم‌افزار و ترافیک",chassis:"شاسی و کارت‌ها",gpon:"پورت‌های GPON",resources:"منابع OLT",alarms:"آلارم‌ها",network:"پورت‌ها و منابع",optics:"آلارم و پایش نوری",actions:"اقدامات سریع",notes:"توضیحات داده"};
+function cleanDashboardLayout(v){v=v&&typeof v==="object"?v:{};return{order:Array.isArray(v.order)?v.order.filter(x=>typeof x==="string").slice(0,30):[],hidden:Array.isArray(v.hidden)?v.hidden.filter(x=>typeof x==="string").slice(0,30):[],span:v.span&&typeof v.span==="object"?v.span:{}}}
+function cloneDashboardLayout(v){return{order:[...v.order],hidden:[...v.hidden],span:{...v.span}}}
+function dashboardWidgetId(n,i){if(n.classList.contains("dash-notice"))return"notice";if(n.classList.contains("ap-status-grid"))return"health";if(n.classList.contains("ap-overview-section"))return"overview";if(n.classList.contains("ap-home-grid"))return"software";const sectionTitle=n.querySelector(".dash-section-title")?.textContent||"";if(sectionTitle.includes("شاسی"))return"chassis";if(sectionTitle.includes("GPON"))return"gpon";if(sectionTitle.includes("آلارم"))return"alarms";if(sectionTitle.includes("منابع"))return"resources";if(n.classList.contains("ma-chassis"))return"chassis";if(n.classList.contains("dash-cols"))return"network";if(n.classList.contains("dash-bottom"))return"optics";if(n.classList.contains("dash-quick"))return"actions";if(n.classList.contains("ops-note"))return"notes";return"widget-"+i}
+function activeDashboardLayout(){return dashboardLayoutEditing?dashboardLayoutDraft:dashboardLayoutSaved}
+function refreshDashboardAddMenu(){const menu=$("#dashboardAddMenu"),root=$("#opsDashboard");if(!menu||!root)return;menu.textContent="";const hidden=activeDashboardLayout().hidden;const choices=[...root.querySelectorAll(":scope > .md-widget")].filter(x=>hidden.includes(x.dataset.widgetId));if(!choices.length){menu.hidden=true;return}const h=document.createElement("strong");h.textContent="ویجت‌های حذف‌شده";menu.append(h);choices.forEach(card=>{const b=document.createElement("button");b.type="button";b.className="md-add-option";b.textContent=dashboardWidgetTitles[card.dataset.widgetId]||"ویجت";b.addEventListener("click",()=>{dashboardLayoutDraft.hidden=dashboardLayoutDraft.hidden.filter(x=>x!==card.dataset.widgetId);applyDashboardLayout()});menu.append(b)})}
+function applyDashboardLayout(){const root=$("#opsDashboard");if(!root)return;const state=activeDashboardLayout(),cards=[...root.querySelectorAll(":scope > .md-widget")],rank=new Map(state.order.map((id,i)=>[id,i]));cards.sort((a,b)=>(rank.get(a.dataset.widgetId)??999)-(rank.get(b.dataset.widgetId)??999));cards.forEach(card=>{const id=card.dataset.widgetId;card.hidden=state.hidden.includes(id);const span=[6,12,18,24].includes(Number(state.span[id]))?Number(state.span[id]):24;card.dataset.span=String(span);root.append(card)});root.classList.toggle("md-layout-editing",dashboardLayoutEditing);$("#dashboardEdit").hidden=dashboardLayoutEditing;$("#dashboardEditActions").hidden=!dashboardLayoutEditing;refreshDashboardAddMenu()}
+function mountDashboardLayout(){const root=$("#opsDashboard");if(!root)return;const nodes=[...root.children].filter(x=>!x.classList.contains("md-widget"));nodes.forEach((node,i)=>{const id=dashboardWidgetId(node,i),card=document.createElement("article");card.className="md-widget";card.dataset.widgetId=id;const head=document.createElement("div");head.className="md-widget-head";const label=document.createElement("strong");label.textContent=dashboardWidgetTitles[id]||"ویجت";const tools=document.createElement("div");tools.className="md-widget-tools";const drag=document.createElement("button");drag.type="button";drag.className="md-widget-drag";drag.draggable=true;drag.title="برای جابه‌جایی ویجت بکشید";drag.textContent="⠿";const resize=document.createElement("button");resize.type="button";resize.className="md-widget-action";resize.dataset.action="resize";resize.title="برای تغییر اندازه بکشید؛ با کلیک بین اندازه‌ها جابه‌جا شوید";resize.setAttribute("aria-label","تغییر اندازه ویجت");resize.textContent="↔";const remove=document.createElement("button");remove.type="button";remove.className="md-widget-action remove";remove.dataset.action="remove";remove.title="حذف از داشبورد";remove.textContent="×";tools.append(drag,resize,remove);head.append(label,tools);const body=document.createElement("div");body.className="md-widget-body";body.append(node);card.append(head,body);root.append(card)});
+if(!dashboardLayoutBound){dashboardLayoutBound=true;
+$("#dashboardEdit")?.addEventListener("click",()=>{dashboardLayoutDraft=cloneDashboardLayout(dashboardLayoutSaved);dashboardLayoutEditing=true;applyDashboardLayout()});
+$("#dashboardSave")?.addEventListener("click",()=>{dashboardLayoutSaved=cloneDashboardLayout(dashboardLayoutDraft);store.set("olt.dashboard.layout.v1",dashboardLayoutSaved);dashboardLayoutEditing=false;applyDashboardLayout()});
+$("#dashboardDiscard")?.addEventListener("click",()=>{dashboardLayoutDraft=cloneDashboardLayout(dashboardLayoutSaved);dashboardLayoutEditing=false;applyDashboardLayout()});
+$("#dashboardReset")?.addEventListener("click",()=>{dashboardLayoutDraft={order:[],hidden:[],span:{}};applyDashboardLayout()});
+$("#dashboardAddWidget")?.addEventListener("click",()=>{const m=$("#dashboardAddMenu");if(m)m.hidden=!m.hidden});
+root.addEventListener("click",e=>{const b=e.target.closest(".md-widget-action");if(!b||!dashboardLayoutEditing)return;const c=b.closest(".md-widget");if(!c)return;const id=c.dataset.widgetId;if(b.dataset.action==="remove"&&!dashboardLayoutDraft.hidden.includes(id))dashboardLayoutDraft.hidden.push(id);if(b.dataset.action==="resize"&&!dashboardResizeMoved){const widths=[6,12,18,24],current=Number(dashboardLayoutDraft.span[id])||24;dashboardLayoutDraft.span[id]=widths[(widths.indexOf(current)+1)%widths.length]}dashboardResizeMoved=false;applyDashboardLayout()});
+root.addEventListener("pointerdown",e=>{const b=e.target.closest('.md-widget-action[data-action="resize"]');if(!dashboardLayoutEditing||!b||e.button!==0)return;const card=b.closest(".md-widget");if(!card)return;dashboardResizePointer={id:card.dataset.widgetId,pointerId:e.pointerId,startX:e.clientX,startSpan:Number(dashboardLayoutDraft.span[card.dataset.widgetId])||24};dashboardResizeMoved=false;b.setPointerCapture?.(e.pointerId);e.preventDefault()});
+root.addEventListener("pointermove",e=>{if(!dashboardResizePointer||e.pointerId!==dashboardResizePointer.pointerId)return;const card=[...root.querySelectorAll(":scope > .md-widget")].find(x=>x.dataset.widgetId===dashboardResizePointer.id);if(!card)return;const rect=root.getBoundingClientRect(),rtl=getComputedStyle(root).direction==="rtl",delta=(e.clientX-dashboardResizePointer.startX)*(rtl?-1:1),span=Math.max(6,Math.min(24,Math.round((dashboardResizePointer.startSpan*rect.width/24+delta)/(rect.width/24*6))*6));if(span!==Number(dashboardLayoutDraft.span[dashboardResizePointer.id]||24)){dashboardResizeMoved=true;dashboardLayoutDraft.span[dashboardResizePointer.id]=span;applyDashboardLayout()}});
+root.addEventListener("pointerup",e=>{if(dashboardResizePointer&&e.pointerId===dashboardResizePointer.pointerId)dashboardResizePointer=null});
+root.addEventListener("pointercancel",()=>{dashboardResizePointer=null});
+root.addEventListener("dragstart",e=>{const h=e.target.closest(".md-widget-drag");if(!dashboardLayoutEditing||!h){e.preventDefault();return}dashboardDraggingId=h.closest(".md-widget")?.dataset.widgetId||"";if(e.dataTransfer){e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",dashboardDraggingId)}});
+root.addEventListener("dragover",e=>{if(dashboardLayoutEditing&&e.target.closest(".md-widget"))e.preventDefault()});
+root.addEventListener("drop",e=>{if(!dashboardLayoutEditing||!dashboardDraggingId)return;const target=e.target.closest(".md-widget");if(!target||target.dataset.widgetId===dashboardDraggingId)return;e.preventDefault();const source=[...root.querySelectorAll(".md-widget")].find(x=>x.dataset.widgetId===dashboardDraggingId);if(source){const r=target.getBoundingClientRect();root.insertBefore(source,e.clientY<r.top+r.height/2?target:target.nextSibling)}dashboardLayoutDraft.order=[...root.querySelectorAll(":scope > .md-widget")].map(x=>x.dataset.widgetId);dashboardDraggingId="";applyDashboardLayout()});
+root.addEventListener("dragend",()=>{dashboardDraggingId=""});
+}
+applyDashboardLayout()}
+function applyLocalDirection(){const dir=store.get("olt.direction","rtl")==="ltr"?"ltr":"rtl";document.documentElement.dir=dir;const b=$("#directionToggle");if(b)b.title=dir+" · RTL / LTR"}
+applyLocalDirection();
+$("#directionToggle")?.addEventListener("click",()=>{store.set("olt.direction",document.documentElement.dir==="rtl"?"ltr":"rtl");applyLocalDirection()});
+$("#navToggle")?.addEventListener("click",()=>{if(matchMedia("(max-width:730px)").matches)document.body.classList.toggle("nav-open");else document.body.classList.toggle("sidebar-collapsed")});
+$("#navOverlay")?.addEventListener("click",()=>document.body.classList.remove("nav-open"));
+document.querySelectorAll("#tabs [data-tab]").forEach(b=>b.addEventListener("click",()=>document.body.classList.remove("nav-open")));
+
+
 setConnected({connected:false});
 boot();
+
 </script>
 </body>
 </html>
