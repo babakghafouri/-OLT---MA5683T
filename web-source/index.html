@@ -2118,7 +2118,8 @@ function renderModernDashboard(){
   overviewCard("کارت‌های نصب‌شده",boardKnown?String(installed):"—",boardKnown?"از خروجی Inventory":"اطلاعات کارت‌ها موجود نیست"),
   overviewCard("ONT ثبت‌شده",formatNumber(total),stats?stats.items.length+" پورت اسکن‌شده":"پس از اسکن پورت‌های انتخابی"),
   overviewCard("آنلاین / آفلاین",total==null?"—":formatNumber(online)+" / "+formatNumber(offline),"بر اساس پورت‌های اسکن‌شده","good"),
-  overviewCard("آلارم فعال",formatNumber(alarms),complete?"طبق خروجی CLI":"در انتظار دریافت آلارم‌ها",alarms>0?"warn":"")
+  overviewCard("آلارم فعال",formatNumber(alarms),complete?"طبق خروجی CLI":"در انتظار دریافت آلارم‌ها",alarms>0?"warn":""),
+  overviewCard("توان نوری ONT","—","در API فعلی Optical Power ارائه نمی‌شود")
  );
  overview.append(overviewGrid);target.append(overview);
 
