@@ -2,12 +2,12 @@ name: Validate web application
 
 on:
   push:
-    branches: [web-multi-olt]
+    branches: [web-multi-olt, feature/ma5683t-ftth-management]
     paths:
       - "web-source/**"
       - ".github/workflows/test-web.yml"
   pull_request:
-    branches: [web-multi-olt]
+    branches: [web-multi-olt, feature/ma5683t-ftth-management]
     paths:
       - "web-source/**"
 
