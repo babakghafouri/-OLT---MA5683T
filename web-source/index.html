@@ -1415,7 +1415,7 @@ $("#newForm").onsubmit = async e => {
       h("div", {class: "small muted", text: "دستورهایی که اجرا می‌شود:"}),
       h("pre", {class: "code", text}),
       h("div", {class: "actions"},
-        h("button", {class: "btn primary", type: "button", onclick: () => runApply(p), text: "اجرا روی OLT"}),
+        h("button", {class: "btn primary", type: "button", disabled: true, title: "فعال‌سازی پس از تکمیل تأیید firmware، backup و دو مرحله‌ای", text: "اجرا غیرفعال (ایمنی)"}),
         closeBtn("انصراف"),
         h("button", {class: "btn", type: "button", onclick: () => navigator.clipboard.writeText(text).then(() => toast("دستورها کپی شد")), text: "کپی دستورها"})));
   } catch (err) { toast(err.message, true); }
