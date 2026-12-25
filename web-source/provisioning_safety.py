@@ -10,7 +10,7 @@ class ProvisioningDisabled(RuntimeError):
     pass
 
 def legacy_write_enabled() -> bool:
-    return os.environ.get("OLT_ENABLE_UNSAFE_LEGACY_APPLY", "").strip() == "1"
+    return os.environ.get("OLT_PRODUCTION") != "1" and os.environ.get("OLT_ENABLE_UNSAFE_LEGACY_APPLY", "").strip() == "1"
 
 def require_legacy_write_enabled() -> None:
     if not legacy_write_enabled():
