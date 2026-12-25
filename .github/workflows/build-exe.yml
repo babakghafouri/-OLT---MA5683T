@@ -63,6 +63,7 @@ jobs:
           }
           python -m py_compile (Join-Path $src "app.py")
           if ($LASTEXITCODE -ne 0) { throw "Python syntax validation failed." }
+          Get-FileHash -Algorithm SHA256 -Path "$src\app.py", "$src\index.html"
           "OLT_SOURCE_DIR=$src" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Install dependencies

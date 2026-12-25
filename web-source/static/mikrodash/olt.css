@@ -91,3 +91,12 @@ html body.olt :is(input:not([type=checkbox],[type=radio],[type=file],[type=range
 .olt .traffic-chart text{font-family:var(--font-mono)}
 .olt :is(.ap-module-card,.ap-overview-card,.dash-section,.card){box-shadow:0 4px 24px rgba(0,0,0,.25)}
 html[data-theme=light] .olt .card{box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.olt :is(.traffic-toolbar,.traffic-check,.traffic-kpi,.ops-kpi,.ont-detail-metric,.rack .port,.ma-chassis){
+ background:var(--bg-card);border:1px solid var(--border);color:var(--ink);box-shadow:0 4px 24px #0002
+}
+.olt :is(.ops-title,.traffic-head) h1,.olt .rack .port .name,.olt .traffic-kpi .value{color:var(--ink)}
+.olt .rack .port:is(:hover,[aria-pressed=true]){
+ background:color-mix(in srgb,var(--accent-rx) 9%,var(--bg));border-color:var(--accent-rx)
+}
+.olt .rack .port .muted{color:var(--text-muted)}
+.olt .ops-alert{background:color-mix(in srgb,var(--warn) 12%,var(--bg));color:var(--ink)}

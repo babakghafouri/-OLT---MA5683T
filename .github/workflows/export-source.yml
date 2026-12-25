@@ -39,6 +39,7 @@ jobs:
           test -f "$SRC/services.json"
           test -f "$SRC/requirements.txt"
           python3 -m py_compile "$SRC/app.py"
+          sha256sum "$SRC/app.py" "$SRC/index.html"
           rm -rf web-source
           mkdir -p web-source
           cp "$SRC/app.py" "$SRC/index.html" "$SRC/services.json" "$SRC/requirements.txt" "$SRC/README.md" web-source/
