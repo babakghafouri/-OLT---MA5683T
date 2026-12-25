@@ -1103,7 +1103,7 @@ html[dir=ltr] body:not(.sidebar-collapsed) .bar,html[dir=ltr] body:not(.sidebar-
   <div class="header-title"><strong>داشبورد اپراتور OLT - MA5683T</strong><small>پایش سلامت، منابع و ظرفیت شبکه فیبر نوری</small></div>
   <div class="header-tools">
     <button class="iconbtn nav-toggle" id="navToggle" type="button" aria-label="باز و بسته کردن منو" title="منو">☰</button>
-    <span class="connection-indicator" id="connectionIndicator"><i class="led warn"></i><span id="connectionLabel">پیش‌نمایش آفلاین</span></span>
+    <span class="connection-indicator" id="connectionIndicator"><i class="led warn"></i><span id="connectionLabel">قطع اتصال</span></span>
     <div class="conn" id="conn" hidden><span id="connText" class="mono"></span><button class="btn small" id="disc">قطع اتصال</button></div>
     <button class="btn small top-connect" id="connectNav" type="button">اتصال به OLT</button>
     <button class="iconbtn" id="directionToggle" type="button" title="RTL / LTR">⇄</button>
@@ -2099,7 +2099,7 @@ function renderModernDashboard(){
   h("strong",{text:txt(value)}),
   h("small",{class:"foot",text:foot||""}));
  overviewGrid.append(
-  overviewCard("مدل OLT",version.product,live?"اطلاعات display version":"مدل در پیش‌نمایش"),
+  overviewCard("مدل OLT",version.product,live?"اطلاعات display version":"پس از اتصال به OLT"),
   overviewCard("کارت‌های نصب‌شده",boardKnown?String(installed):"—",boardKnown?"از خروجی Inventory":"اطلاعات کارت‌ها موجود نیست"),
   overviewCard("ONT ثبت‌شده",formatNumber(total),stats?stats.items.length+" پورت اسکن‌شده":"پس از اسکن پورت‌های انتخابی"),
   overviewCard("آنلاین / آفلاین",total==null?"—":formatNumber(online)+" / "+formatNumber(offline),"بر اساس پورت‌های اسکن‌شده","good"),
@@ -2335,10 +2335,10 @@ async function boot() {
 /* ── Local dashboard editor adapted from MikroDash interaction patterns ── */
 let dashboardLayoutSaved=cleanDashboardLayout(store.get("olt.dashboard.layout.v1",{}));
 let dashboardLayoutDraft=dashboardLayoutSaved,dashboardLayoutEditing=false,dashboardLayoutBound=false,dashboardDraggingId="";
-const dashboardWidgetTitles={notice:"وضعیت اتصال",health:"سلامت OLT",overview:"نمای کلی",software:"نرم‌افزار و ترافیک",chassis:"شاسی و کارت‌ها",network:"پورت‌ها و منابع",optics:"آلارم و پایش نوری",actions:"اقدامات سریع",notes:"توضیحات داده"};
+const dashboardWidgetTitles={notice:"وضعیت اتصال",health:"سلامت OLT",overview:"نمای کلی",software:"نرم‌افزار و ترافیک",chassis:"شاسی و کارت‌ها",gpon:"پورت‌های GPON",resources:"منابع OLT",alarms:"آلارم‌ها",network:"پورت‌ها و منابع",optics:"آلارم و پایش نوری",actions:"اقدامات سریع",notes:"توضیحات داده"};
 function cleanDashboardLayout(v){v=v&&typeof v==="object"?v:{};return{order:Array.isArray(v.order)?v.order.filter(x=>typeof x==="string").slice(0,30):[],hidden:Array.isArray(v.hidden)?v.hidden.filter(x=>typeof x==="string").slice(0,30):[],span:v.span&&typeof v.span==="object"?v.span:{}}}
 function cloneDashboardLayout(v){return{order:[...v.order],hidden:[...v.hidden],span:{...v.span}}}
-function dashboardWidgetId(n,i){if(n.classList.contains("dash-notice"))return"notice";if(n.classList.contains("ap-status-grid"))return"health";if(n.classList.contains("ap-overview-section"))return"overview";if(n.classList.contains("ap-home-grid"))return"software";if(n.classList.contains("ma-chassis"))return"chassis";if(n.classList.contains("dash-cols"))return"network";if(n.classList.contains("dash-bottom"))return"optics";if(n.classList.contains("dash-quick"))return"actions";if(n.classList.contains("ops-note"))return"notes";return"widget-"+i}
+function dashboardWidgetId(n,i){if(n.classList.contains("dash-notice"))return"notice";if(n.classList.contains("ap-status-grid"))return"health";if(n.classList.contains("ap-overview-section"))return"overview";if(n.classList.contains("ap-home-grid"))return"software";const sectionTitle=n.querySelector(".dash-section-title")?.textContent||"";if(sectionTitle.includes("شاسی"))return"chassis";if(sectionTitle.includes("GPON"))return"gpon";if(sectionTitle.includes("آلارم"))return"alarms";if(sectionTitle.includes("منابع"))return"resources";if(n.classList.contains("ma-chassis"))return"chassis";if(n.classList.contains("dash-cols"))return"network";if(n.classList.contains("dash-bottom"))return"optics";if(n.classList.contains("dash-quick"))return"actions";if(n.classList.contains("ops-note"))return"notes";return"widget-"+i}
 function activeDashboardLayout(){return dashboardLayoutEditing?dashboardLayoutDraft:dashboardLayoutSaved}
 function refreshDashboardAddMenu(){const menu=$("#dashboardAddMenu"),root=$("#opsDashboard");if(!menu||!root)return;menu.textContent="";const hidden=activeDashboardLayout().hidden;const choices=[...root.querySelectorAll(":scope > .md-widget")].filter(x=>hidden.includes(x.dataset.widgetId));if(!choices.length){menu.hidden=true;return}const h=document.createElement("strong");h.textContent="ویجت‌های حذف‌شده";menu.append(h);choices.forEach(card=>{const b=document.createElement("button");b.type="button";b.className="md-add-option";b.textContent=dashboardWidgetTitles[card.dataset.widgetId]||"ویجت";b.addEventListener("click",()=>{dashboardLayoutDraft.hidden=dashboardLayoutDraft.hidden.filter(x=>x!==card.dataset.widgetId);applyDashboardLayout()});menu.append(b)})}
 function applyDashboardLayout(){const root=$("#opsDashboard");if(!root)return;const state=activeDashboardLayout(),cards=[...root.querySelectorAll(":scope > .md-widget")],rank=new Map(state.order.map((id,i)=>[id,i]));cards.sort((a,b)=>(rank.get(a.dataset.widgetId)??999)-(rank.get(b.dataset.widgetId)??999));cards.forEach(card=>{const id=card.dataset.widgetId;card.hidden=state.hidden.includes(id);card.dataset.span=Number(state.span[id])===6?"6":"12";root.append(card)});root.classList.toggle("md-layout-editing",dashboardLayoutEditing);$("#dashboardEdit").hidden=dashboardLayoutEditing;$("#dashboardEditActions").hidden=!dashboardLayoutEditing;refreshDashboardAddMenu()}
