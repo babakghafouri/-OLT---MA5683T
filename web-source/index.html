@@ -1712,20 +1712,35 @@ function renderPort(fsp, r) {
   const body = $("#portBody"); body.textContent = "";
   const online = r.onts.filter(o => o.run === "online").length;
   const q = h("input", {dir: "auto", placeholder: "جستجوی ID یا Serial", "aria-label": "جستجو"});
+  const statuses = [...new Set(r.onts.map(o => String(o.run || "unknown").toLowerCase()))].sort();
+  const status = h("select", {"aria-label":"فیلتر وضعیت ONT"},
+    h("option", {value:"all", text:"همه وضعیت‌ها"}),
+    ...statuses.map(v => h("option", {value:v, text:v === "online" ? "آنلاین" : v === "offline" ? "آفلاین" : v === "unknown" ? "نامشخص" : v})));
+  const sort = h("select", {"aria-label":"مرتب‌سازی ONT"},
+    h("option", {value:"original", text:"ترتیب دستگاه"}),
+    h("option", {value:"id", text:"شناسه ONT"}),
+    h("option", {value:"serial", text:"Serial"}),
+    h("option", {value:"status", text:"وضعیت"}));
+  const resultCount = h("span", {class:"muted small", "aria-live":"polite"});
   const tb = h("tbody");
   const fill = () => {
     const k = q.value.trim().toLowerCase(); tb.textContent = "";
-    const rows = r.onts.filter(o => !k || String(o.id) === k || o.sn.toLowerCase().includes(k));
+    const rows = r.onts.filter(o => (!k || String(o.id) === k || String(o.sn || "").toLowerCase().includes(k)) &&
+      (status.value === "all" || String(o.run || "unknown").toLowerCase() === status.value));
+    if (sort.value === "id") rows.sort((a,b) => Number(a.id) - Number(b.id));
+    if (sort.value === "serial") rows.sort((a,b) => String(a.sn || "").localeCompare(String(b.sn || "")));
+    if (sort.value === "status") rows.sort((a,b) => String(a.run || "").localeCompare(String(b.run || "")) || Number(a.id) - Number(b.id));
+    resultCount.textContent = rows.length + " از " + r.onts.length + " ONT";
     rows.forEach(o => tb.append(h("tr", {tabindex: "0", onclick: () => openDetail(fsp, o), onkeydown: e => { if (e.key === "Enter") openDetail(fsp, o); }},
       h("td", {class: "mono", text: o.id}), h("td", {class: "mono ltr", text: o.sn}),
       h("td", {}, h("span", {class: "state"}, h("span", {class: "led " + tone(o.run)}), o.run)),
       h("td", {text: o.config}), h("td", {text: o.match}))));
     if (!rows.length) tb.append(h("tr", {}, h("td", {colspan: "5", class: "muted", text: "موردی پیدا نشد."})));
   };
-  q.oninput = fill;
+  q.oninput = status.onchange = sort.onchange = fill;
   body.append(
-    h("div", {class: "toolbar"}, q,
-      h("span", {class: "muted small", text: `${r.onts.length} ONT ثبت‌شده، ${online} آنلاین` + (r.next_free != null ? `. اولین ID آزاد: ${r.next_free}` : ". ظرفیت پر است.")}),
+    h("div", {class: "toolbar"}, q, status, sort, resultCount,
+      h("span", {class: "muted small", text: `${r.onts.length} ONT ثبت‌شده، ${online} آنلاین، ${r.onts.filter(o => o.run === "offline").length} آفلاین` + (r.next_free != null ? `. اولین ID آزاد: ${r.next_free}` : ". ظرفیت پر است.")}),
       h("button", {class: "btn small", type: "button", onclick: () => loadPort(fsp), text: "به‌روزرسانی"})),
     h("div", {class: "tablewrap"}, h("table", {},
       h("thead", {}, h("tr", {}, ["ID", "Serial", "وضعیت", "Config", "Match"].map(t => h("th", {text: t})))), tb)));
