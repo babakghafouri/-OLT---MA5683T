@@ -1847,7 +1847,7 @@ async function showBoardDetails(slot, board) {
   dialog(h("h3",{text:"جزئیات کارت اسلات "+slot}),
     h("div",{class:"row",style:"align-items:center"},h("span",{class:"spin"}),"در حال دریافت اطلاعات زنده کارت و پورت‌ها از OLT…"));
   try {
-    const data=await api("/api/board/"+slot);
+    const data=await api(`/api/board/${slot}`);
     const ports=h("div",{class:"board-pon-grid"});
     if(Array.isArray(data.ports)&&data.ports.length) {
       data.ports.forEach(fsp=>ports.append(h("button",{class:"btn small",type:"button",onclick:()=>{
