@@ -18,7 +18,7 @@ from pathlib import Path
 from flask import Flask, jsonify, request, session
 
 from ont_details import parse_ont_details
-from provisioning_safety import require_legacy_write_enabled
+from provisioning_safety import ProvisioningDisabled, require_legacy_write_enabled
 
 BASE = Path(__file__).parent
 app = Flask(__name__)
@@ -332,7 +332,7 @@ def on_error(e):
     conn = MANAGER.get(device_id) if device_id else None
     if isinstance(e, OLTError) and conn is not None and "قطع" in str(e):
         MANAGER.remove(device_id)
-    code = 400 if isinstance(e, (OLTError, ValueError)) else 500
+    code = 403 if isinstance(e, ProvisioningDisabled) else (400 if isinstance(e, (OLTError, ValueError)) else 500)
     return jsonify(error=str(e) or e.__class__.__name__), code
 
 
